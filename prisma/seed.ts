@@ -7,12 +7,12 @@
  * Nothing here is invented — every book, question and video comes from
  * the demo files. Run with: npx prisma db seed
  */
-import { PrismaClient, Role } from "@prisma/client";
+import { Role } from "@prisma/client";
+import { prisma } from "../src/lib/prisma";
 import bcrypt from "bcryptjs";
 import fs from "fs";
 import path from "path";
 
-const prisma = new PrismaClient();
 const SEED_DIR = path.join(__dirname, "seed-data");
 
 type CatalogBook = {
