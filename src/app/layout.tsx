@@ -1,0 +1,36 @@
+import type { Metadata } from "next";
+import { Inter } from "next/font/google";
+import "./globals.css";
+import Header from "@/components/Header";
+
+const inter = Inter({
+  variable: "--font-inter",
+  subsets: ["latin"],
+});
+
+export const metadata: Metadata = {
+  title: "Grantha Library — Digital Library for Government Schools",
+  description:
+    "Multilingual e-books, videos and quizzes for Classes 6 to 12, with teacher sharing and admin insights.",
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <html lang="en">
+      <body className={inter.variable}>
+        <Header />
+        <main>
+          <div className="container">{children}</div>
+        </main>
+        <footer className="site-footer">
+          <div className="container">
+            Grantha Library — Digital Library and Knowledge Sharing Platform
+            for Government Schools · Built with Next.js, Prisma and Neon
+          </div>
+        </footer>
+      </body>
+    </html>
+  );
+}

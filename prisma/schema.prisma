@@ -1,0 +1,269 @@
+// Grantha Library — Prisma schema (PostgreSQL / Neon)
+// DATABASE_URL is read from the environment (see prisma.config.ts).
+// No live database exists yet: `prisma7 validate` and `prisma7 generate`
+// work offline; `prisma7 migrate deploy` / `prisma7 db seed` need a real
+// DATABASE_URL (see README).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  STUDENT
+  TEACHER
+  ADMIN
+}
+
+enum ContentStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model User {
+  id         String   @id @default(cuid())
+  name       String
+  email      String   @unique
+  password   String // bcrypt hash
+  role       Role     @default(STUDENT)
+  classLabel String?
+  school     String?
+  points     Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  notes             ReaderNote[]
+  progress          ReadingProgress[]
+  attempts          QuizAttempt[]
+  bookmarks         Bookmark[]
+  videosWatched     VideoWatch[]
+  authoredQuestions Question[]  @relation("QuestionAuthor")
+  authoredSets      ExamSet[]   @relation("SetAuthor")
+  authoredBooks     Book[]      @relation("BookAuthor")
+  authoredNotes     StudyNote[] @relation("NoteAuthor")
+  picks             TeacherPick[]
+  badges            UserBadge[]
+  streak            Streak?
+  qotdAttempts      QotdAttempt[]
+}
+
+model Book {
+  id          String        @id @default(cuid())
+  slug        String        @unique
+  title       String
+  author      String
+  language    String
+  subject     String
+  classNum    Int
+  classLabel  String
+  description String
+  glyph       String        @default("B")
+  cover       String        @default("teal")
+  status      ContentStatus @default(APPROVED)
+  createdById String?
+  createdBy   User?         @relation("BookAuthor", fields: [createdById], references: [id])
+  createdAt   DateTime      @default(now())
+
+  chapters  Chapter[]
+  questions Question[]
+  videos    Video[]
+  progress  ReadingProgress[]
+  notes     ReaderNote[]
+  bookmarks Bookmark[]
+  attempts  QuizAttempt[]
+  picks     TeacherPick[]
+}
+
+model Chapter {
+  id         String @id @default(cuid())
+  bookId     String
+  book       Book   @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  index      Int
+  title      String
+  paragraphs String[]
+
+  @@unique([bookId, index])
+}
+
+model Question {
+  id           String        @id @default(cuid())
+  bookId       String?
+  book         Book?         @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  question     String
+  options      String[]
+  correctIndex Int
+  explanation  String
+  topic        String
+  subject      String?
+  classNum     Int?
+  language     String?
+  status       ContentStatus @default(APPROVED)
+  authorId     String?
+  author       User?         @relation("QuestionAuthor", fields: [authorId], references: [id])
+  createdAt    DateTime      @default(now())
+}
+
+model Video {
+  id          String        @id @default(cuid())
+  title       String
+  youtubeId   String
+  watchUrl    String
+  language    String
+  subject     String
+  classNum    Int
+  classLabel  String
+  bookId      String?
+  book        Book?         @relation(fields: [bookId], references: [id], onDelete: SetNull)
+  status      ContentStatus @default(APPROVED)
+  createdById String?
+  createdAt   DateTime      @default(now())
+
+  watchedBy VideoWatch[]
+}
+
+model StudyNote {
+  id        String        @id @default(cuid())
+  title     String
+  body      String
+  subject   String
+  classNum  Int
+  language  String
+  status    ContentStatus @default(APPROVED)
+  authorId  String
+  author    User          @relation("NoteAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+  createdAt DateTime      @default(now())
+}
+
+model ExamSet {
+  id           String        @id @default(cuid())
+  title        String
+  subject      String
+  classNum     Int
+  language     String
+  questionIds  String[]
+  timeLimitMin Int           @default(30)
+  status       ContentStatus @default(APPROVED)
+  authorId     String?
+  author       User?         @relation("SetAuthor", fields: [authorId], references: [id])
+  createdAt    DateTime      @default(now())
+
+  attempts QuizAttempt[]
+}
+
+model TeacherPick {
+  id        String   @id @default(cuid())
+  bookId    String
+  book      Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  teacherId String
+  teacher   User     @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  note      String?
+  createdAt DateTime @default(now())
+
+  @@unique([bookId, teacherId])
+}
+
+model ReadingProgress {
+  userId       String
+  bookId       String
+  chaptersRead Int[]    @default([])
+  lastChapter  Int      @default(0)
+  updatedAt    DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  book Book @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@id([userId, bookId])
+}
+
+model ReaderNote {
+  id           String   @id @default(cuid())
+  userId       String
+  bookId       String
+  chapterIndex Int
+  text         String
+  createdAt    DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  book Book @relation(fields: [bookId], references: [id], onDelete: Cascade)
+}
+
+model Bookmark {
+  userId    String
+  bookId    String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  book Book @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@id([userId, bookId])
+}
+
+model QuizAttempt {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bookId    String?
+  book      Book?    @relation(fields: [bookId], references: [id], onDelete: SetNull)
+  examSetId String?
+  examSet   ExamSet? @relation(fields: [examSetId], references: [id], onDelete: SetNull)
+  score     Int
+  total     Int
+  seconds   Int
+  answers   Json // number[] — chosen option index per question
+  topics    Json // { [topic]: { correct: number, total: number } }
+  createdAt DateTime @default(now())
+}
+
+model VideoWatch {
+  userId    String
+  videoId   String
+  createdAt DateTime @default(now())
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  video Video @relation(fields: [videoId], references: [id], onDelete: Cascade)
+
+  @@id([userId, videoId])
+}
+
+model Badge {
+  id          String @id // key, e.g. FIRST_READ
+  name        String
+  description String
+  icon        String
+  users       UserBadge[]
+}
+
+model UserBadge {
+  userId   String
+  badgeId  String
+  earnedAt DateTime @default(now())
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  badge Badge @relation(fields: [badgeId], references: [id], onDelete: Cascade)
+
+  @@id([userId, badgeId])
+}
+
+model Streak {
+  userId         String    @id
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  currentStreak  Int       @default(0)
+  longestStreak  Int       @default(0)
+  lastActiveDate DateTime?
+}
+
+model QotdAttempt {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date       String // YYYY-MM-DD
+  questionId String
+  correct    Boolean
+  createdAt  DateTime @default(now())
+
+  @@unique([userId, date])
+}

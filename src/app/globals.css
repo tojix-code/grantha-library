@@ -1,0 +1,199 @@
+/* Grantha Library — design: Teal #0F766E + Amber, Inter.
+   Matches the Slice 1 demo and the Figma design. */
+
+:root {
+  --teal: #0f766e;
+  --teal-dark: #0b5e57;
+  --teal-light: #e6f4f2;
+  --amber: #f59e0b;
+  --amber-dark: #b45309;
+  --amber-light: #fef3c7;
+  --ink: #111827;
+  --muted: #6b7280;
+  --line: #e5e7eb;
+  --bg: #f8fafc;
+  --card: #ffffff;
+  --danger: #b91c1c;
+  --danger-light: #fef2f2;
+  --radius: 12px;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: var(--font-inter, "Inter", system-ui, -apple-system, "Segoe UI", sans-serif);
+  color: var(--ink);
+  background: var(--bg);
+  line-height: 1.5;
+}
+a { color: var(--teal); text-decoration: none; }
+a:hover { text-decoration: underline; }
+h1, h2, h3 { margin: 0 0 0.5rem; line-height: 1.25; }
+p { margin: 0.4rem 0; }
+
+/* ---- shell ---- */
+.container { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+.site-header {
+  background: var(--teal);
+  color: #fff;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.site-header .container {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-height: 56px;
+}
+.brand { color: #fff; font-weight: 800; font-size: 1.15rem; letter-spacing: 0.2px; }
+.brand:hover { text-decoration: none; }
+.brand span { color: var(--amber); }
+.main-nav { display: flex; gap: 4px; flex-wrap: wrap; }
+.main-nav a {
+  color: #d1fae5;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 0.95rem;
+}
+.main-nav a:hover { background: rgba(255, 255, 255, 0.12); text-decoration: none; }
+.header-user { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 0.92rem; }
+.header-user .points { background: var(--amber); color: #1f2937; font-weight: 700; border-radius: 999px; padding: 2px 10px; }
+main { padding: 24px 0 48px; }
+.site-footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; padding: 18px 0 28px; }
+
+/* ---- components ---- */
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px;
+  margin-bottom: 16px;
+}
+.grid { display: grid; gap: 16px; }
+.grid-2 { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.grid-3 { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin: 12px 0; }
+.stat { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; text-align: center; }
+.stat b { display: block; font-size: 1.6rem; color: var(--teal); }
+.stat span { color: var(--muted); font-size: 0.88rem; }
+
+.btn {
+  display: inline-block;
+  background: var(--teal);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 18px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn:hover { background: var(--teal-dark); text-decoration: none; }
+.btn.amber { background: var(--amber); color: #1f2937; }
+.btn.amber:hover { background: #d97706; color: #fff; }
+.btn.ghost { background: transparent; color: var(--teal); border: 1px solid var(--teal); }
+.btn.ghost:hover { background: var(--teal-light); }
+.btn.danger { background: var(--danger); }
+.btn.small { padding: 6px 12px; font-size: 0.9rem; }
+.btn:disabled { opacity: 0.55; cursor: default; }
+
+.chip {
+  display: inline-block;
+  background: var(--teal-light);
+  color: var(--teal-dark);
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  margin: 2px 4px 2px 0;
+}
+.chip.amber { background: var(--amber-light); color: var(--amber-dark); }
+
+.input, select.input, textarea.input {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 1rem;
+  font-family: inherit;
+  background: #fff;
+}
+.input:focus { outline: 2px solid var(--teal); border-color: var(--teal); }
+label { display: block; font-weight: 600; margin: 12px 0 4px; }
+.form { max-width: 480px; }
+.form-narrow { max-width: 640px; }
+.error { background: var(--danger-light); color: var(--danger); border-radius: 8px; padding: 10px 12px; margin: 10px 0; }
+.success { background: var(--teal-light); color: var(--teal-dark); border-radius: 8px; padding: 10px 12px; margin: 10px 0; }
+.muted { color: var(--muted); }
+.small { font-size: 0.88rem; }
+
+.book-cover {
+  border-radius: 10px;
+  height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.4rem;
+  font-weight: 800;
+  color: #fff;
+  margin-bottom: 10px;
+}
+.cover-teal { background: var(--teal); }
+.cover-amber { background: var(--amber); }
+.cover-river { background: #0369a1; }
+.cover-leaf { background: #15803d; }
+.cover-grid { background: #4f46e5; }
+.cover-flag { background: #b45309; }
+.cover-stone { background: #57534e; }
+.cover-drop { background: #0284c7; }
+.cover-sun { background: #ea580c; }
+
+.table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.table th, .table td { border-bottom: 1px solid var(--line); padding: 8px 6px; text-align: left; vertical-align: top; }
+.table th { color: var(--muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; }
+
+.progress-bar { background: var(--line); border-radius: 999px; height: 8px; overflow: hidden; }
+.progress-bar > div { background: var(--teal); height: 100%; }
+
+.quiz-option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px;
+  margin: 8px 0;
+  font-size: 1rem;
+  cursor: pointer;
+}
+.quiz-option:hover { border-color: var(--teal); }
+.quiz-option.selected { border-color: var(--teal); background: var(--teal-light); }
+.quiz-option.correct { border-color: #15803d; background: #dcfce7; }
+.quiz-option.wrong { border-color: var(--danger); background: var(--danger-light); }
+
+.badge-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--amber-light);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-weight: 600;
+  margin: 3px 4px 3px 0;
+}
+.streak-flame { font-size: 1.2rem; }
+.qotd { background: var(--amber-light); border: 1px solid var(--amber); }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0; }
+.tabs a, .tabs button {
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 0.92rem;
+  color: var(--ink);
+  cursor: pointer;
+}
+.tabs a.active, .tabs button.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+.tabs a:hover { text-decoration: none; }
