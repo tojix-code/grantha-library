@@ -1,7 +1,7 @@
 # Grantha Library — Slice 2 (real web app)
 
 Multilingual digital library and knowledge sharing platform for
-government schools. Next.js (App Router, TypeScript) + Prisma + Neon
+government schools. Next.js (App Router, TypeScript) + Prisma + Supabase
 (PostgreSQL), deployed on Vercel. Built for Review II (Sat 12 Dec 2026).
 
 This is the real product. The Slice 1 demo
@@ -29,13 +29,14 @@ Demo accounts (seeded): `aditya@grantha.local` / `student123` (student),
 
 ## Setup
 
-### 1. Create the Neon database (free)
+### 1. Create the Supabase database (free)
 
-- Option A (easiest): in Vercel, add the **Neon integration** to the
-  project — it creates the database and sets `DATABASE_URL` for you.
-- Option B: create a free project at https://neon.tech → copy the
-  connection string (it looks like
-  `postgresql://user:password@host/neondb?sslmode=require`).
+- Create a free project at https://supabase.com (pick the closest
+  region, e.g. Mumbai or Singapore) and set a database password.
+- In the project: Settings → Database → Connection string. Copy the
+  **Transaction pooler** string (port 6543) and the **Direct connection**
+  string (port 5432), replacing `[YOUR-DATABASE-PASSWORD]` in both with
+  the password you set.
 
 ### 2. Environment variables
 
@@ -54,7 +55,7 @@ Project Settings → Environment Variables instead of uploading a file.
 
 ```sh
 npm install
-npx prisma migrate deploy        # creates all tables in Neon
+npx prisma db push               # creates all tables in Supabase (no migration files yet)
 npx prisma db seed               # loads the 16 books, 83 questions, 8 videos
 npm run dev                      # http://localhost:3000
 ```
@@ -67,10 +68,10 @@ If `npm install` fails while downloading Prisma engine binaries
 
 1. Push this repo to GitHub.
 2. In Vercel: Add New → Project → import this repo.
-3. Set `DATABASE_URL` and `SESSION_SECRET` in Environment Variables.
-4. Deploy. Then run once, locally with the same `DATABASE_URL`:
-   `npx prisma migrate deploy && npx prisma db seed`
-   (or add them as a Vercel Build Command — migrations first, then deploy).
+3. Set `DATABASE_URL` (pooler), `DIRECT_URL` (direct) and `SESSION_SECRET` in Environment Variables.
+4. Deploy. Then run once, with the direct connection:
+   `DATABASE_URL="$DIRECT_URL" npx prisma db push && DATABASE_URL="$DIRECT_URL" npx prisma db seed`
+   (or add them as a Vercel Build Command — tables and seed first, then deploy).
 
 ## Project layout
 
@@ -91,6 +92,6 @@ If `npm install` fails while downloading Prisma engine binaries
 - The Prisma CLI here is v7 (`prisma` binary). Config lives in
   `prisma.config.ts`; `DATABASE_URL` must be in the process environment
   when running Prisma commands (export it, or prefix the command).
-- No live database exists yet — `next build` works without one because
-  all data pages are `force-dynamic`; `migrate deploy` and `db seed`
-  need a real `DATABASE_URL`.
+- `next build` works without a live database because
+  all data pages are `force-dynamic`; `db push` and `db seed`
+  need a real `DATABASE_URL` — use the direct connection for those two.
