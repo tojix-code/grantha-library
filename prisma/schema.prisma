@@ -1,8 +1,7 @@
-// Grantha Library — Prisma schema (PostgreSQL / Neon)
+// Grantha Library — Prisma schema (PostgreSQL / Supabase)
 // DATABASE_URL is read from the environment (see prisma.config.ts).
-// No live database exists yet: `prisma7 validate` and `prisma7 generate`
-// work offline; `prisma7 migrate deploy` / `prisma7 db seed` need a real
-// DATABASE_URL (see README).
+// First deploy creates the tables with `prisma db push`, then
+// `prisma db seed` loads the demo content (see README).
 
 generator client {
   provider = "prisma-client-js"
