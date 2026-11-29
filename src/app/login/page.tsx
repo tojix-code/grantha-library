@@ -78,7 +78,7 @@ export default function LoginPage() {
       <p className="small">
         No account yet? <Link href="/register">Create one</Link>
       </p>
-      <div className="card" style={{ background: "#f8fafc", marginTop: 16 }}>
+      <div className="card" style={{ background: "#faf6ef", marginTop: 16 }}>
         <p className="small" style={{ marginTop: 0 }}>
           <b>Demo accounts</b> — tap to fill in:
         </p>

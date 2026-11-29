@@ -311,12 +311,16 @@ export default function ExamRunner({
               style={{
                 background:
                   i === current
-                    ? "#0f766e"
+                    ? "#1e3a2e"
                     : answers[i] !== null
-                      ? "#f59e0b"
+                      ? "#b78400"
                       : "#e5e7eb",
                 color:
-                  i === current || answers[i] !== null ? "#fff" : "#111827",
+                  i === current
+                    ? "#fff"
+                    : answers[i] !== null
+                      ? "#1f2937"
+                      : "#111827",
                 minWidth: 40,
                 padding: "6px 10px",
               }}

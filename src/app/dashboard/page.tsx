@@ -180,7 +180,7 @@ export default async function DashboardPage() {
                   key={entry.id}
                   style={
                     entry.id === user.id
-                      ? { background: "#fef3c7", fontWeight: 700 }
+                      ? { background: "#fff3c2", fontWeight: 700 }
                       : undefined
                   }
                 >

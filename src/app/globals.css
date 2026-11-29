@@ -1,17 +1,19 @@
-/* Grantha Library — design: Teal #0F766E + Amber, Inter.
-   Matches the Slice 1 demo and the Figma design. */
+/* Grantha Library — design: Classic — warm cream #FAF6EF, deep forest
+   green #1E3A2E, muted gold #B78400, pale sage #C7CBB8, Inter.
+   Light, normal, library look (from the uiuxaadi palette post). */
 
 :root {
-  --teal: #0f766e;
-  --teal-dark: #0b5e57;
-  --teal-light: #e6f4f2;
-  --amber: #f59e0b;
-  --amber-dark: #b45309;
-  --amber-light: #fef3c7;
-  --ink: #111827;
+  --teal: #1e3a2e;
+  --teal-dark: #14261e;
+  --teal-light: #e8ebe0;
+  --amber: #b78400;
+  --amber-dark: #8a6400;
+  --amber-light: #fdf6d8;
+  --sage: #c7cbb8;
+  --ink: #1f2937;
   --muted: #6b7280;
-  --line: #e5e7eb;
-  --bg: #f8fafc;
+  --line: #e7e0d0;
+  --bg: #faf6ef;
   --card: #ffffff;
   --danger: #b91c1c;
   --danger-light: #fef2f2;
@@ -51,7 +53,7 @@ p { margin: 0.4rem 0; }
 .brand span { color: var(--amber); }
 .main-nav { display: flex; gap: 4px; flex-wrap: wrap; }
 .main-nav a {
-  color: #d1fae5;
+  color: #c7cbb8;
   padding: 6px 10px;
   border-radius: 8px;
   font-size: 0.95rem;
@@ -74,9 +76,9 @@ main { padding: 24px 0 48px; }
 .grid-2 { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
 .grid-3 { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
 .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin: 12px 0; }
-.stat { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; text-align: center; }
+.stat { background: var(--sage); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; text-align: center; }
 .stat b { display: block; font-size: 1.6rem; color: var(--teal); }
-.stat span { color: var(--muted); font-size: 0.88rem; }
+.stat span { color: #3d4337; font-size: 0.88rem; }
 
 .btn {
   display: inline-block;
@@ -91,7 +93,7 @@ main { padding: 24px 0 48px; }
 }
 .btn:hover { background: var(--teal-dark); text-decoration: none; }
 .btn.amber { background: var(--amber); color: #1f2937; }
-.btn.amber:hover { background: #d97706; color: #fff; }
+.btn.amber:hover { background: #8a6400; color: #fff; }
 .btn.ghost { background: transparent; color: var(--teal); border: 1px solid var(--teal); }
 .btn.ghost:hover { background: var(--teal-light); }
 .btn.danger { background: var(--danger); }

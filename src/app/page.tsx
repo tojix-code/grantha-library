@@ -3,7 +3,7 @@ import Link from "next/link";
 export default function HomePage() {
   return (
     <div>
-      <div className="card" style={{ background: "#0f766e", color: "#fff", border: "none" }}>
+      <div className="card" style={{ background: "#1e3a2e", color: "#fff", border: "none" }}>
         <h1 style={{ fontSize: "2rem" }}>Grantha Library</h1>
         <p style={{ fontSize: "1.1rem" }}>
           Digital Library and Knowledge Sharing Platform for Government

@@ -119,7 +119,7 @@ export default async function TeacherDashboardPage() {
       </p>
 
       {pendingTotal > 0 && (
-        <p className="card" style={{ background: "#fef3c7" }}>
+        <p className="card" style={{ background: "#fff3c2" }}>
           {pendingTotal} item{pendingTotal === 1 ? "" : "s"} waiting for admin approval.
           Students can only see approved content.
         </p>
