@@ -157,7 +157,7 @@ async function main() {
   const bookIdBySlug = new Map<string, string>();
   for (const meta of catalog.books) {
     const file: BookFile = JSON.parse(
-      fs.readFileSync(path.join(SEED_DIR, "books", `${meta.id}.json`), "utf-8")
+      fs.readFileSync(path.join(SEED_DIR, `${meta.id}.json`), "utf-8")
     );
     const book = await prisma.book.upsert({
       where: { slug: meta.id },
