@@ -369,7 +369,7 @@ label { display: block; font-weight: 600; margin: 12px 0 4px; }
   position: relative;
   max-width: 620px;
   margin: 0 auto;
-  height: 460px;
+  height: 400px;
   perspective: 1400px;
 }
 .book3d-page {
