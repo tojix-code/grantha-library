@@ -200,8 +200,9 @@ label { display: block; font-weight: 600; margin: 12px 0 4px; }
   line-height: 1;
   pointer-events: none;
 }
-.book-info { flex: 1; min-width: 0; }
+.book-info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .book-info h3 { margin-bottom: 2px; }
+.book-card .btn-row { margin-top: auto; padding-top: 10px; }
 .cover-teal { background: #1e3a2e; }
 .cover-amber { background: #b78400; }
 .cover-river { background: #33566d; }

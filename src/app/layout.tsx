@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
 import Header from "@/components/Header";
+import { getCurrentUser } from "@/lib/auth";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -15,13 +16,17 @@ export const metadata: Metadata = {
     "Multilingual e-books, videos and quizzes for Classes 6 to 12, with teacher sharing and admin insights.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const user = await getCurrentUser();
+  const me = user
+    ? { id: user.id, name: user.name, role: user.role, points: user.points }
+    : null;
   return (
     <html lang="en">
       <body className={inter.variable}>
-        <Header />
+        <Header me={me} />
         <main>
           <div className="container">{children}</div>
         </main>
@@ -31,7 +36,11 @@ export default function RootLayout({
               <Link href="/library">Library</Link>
               <Link href="/videos">Videos</Link>
               <Link href="/exam-prep">Exam Prep</Link>
-              <Link href="/login">Log in</Link>
+              {me ? (
+                <Link href="/dashboard">Dashboard</Link>
+              ) : (
+                <Link href="/login">Log in</Link>
+              )}
             </nav>
             <p>
               Grantha Library — Digital Library and Knowledge Sharing

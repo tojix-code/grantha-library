@@ -107,9 +107,9 @@ export default async function DashboardPage() {
       </div>
 
       {progressRows.length > 0 && (
-        <div className="card">
+        <div>
           <h2>Continue reading</h2>
-          <div className="grid grid-3">
+          <div className="grid grid-2">
             {progressRows.map((p) => {
               const total = p.book._count.chapters;
               const pct =
@@ -143,7 +143,7 @@ export default async function DashboardPage() {
           <p className="muted small">
             Books with a quiz you have not tried yet.
           </p>
-          <div className="grid grid-3">
+          <div className="grid grid-2">
             {recommended.map((b) => (
               <BookCard
                 key={b.id}
@@ -202,14 +202,19 @@ export default async function DashboardPage() {
                 </tr>
               ))}
               {!inTop && (
-                <tr style={{ background: "#fff3c2", fontWeight: 700 }}>
-                  <td>{userRank}</td>
-                  <td>
-                    {user.name} (you)
-                  </td>
-                  <td>{user.classLabel ?? "—"}</td>
-                  <td>{user.points}</td>
-                </tr>
+                <>
+                  <tr>
+                    <td colSpan={4} className="muted small" style={{ textAlign: "center" }}>···</td>
+                  </tr>
+                  <tr style={{ background: "#fff3c2", fontWeight: 700 }}>
+                    <td>{userRank}</td>
+                    <td>
+                      {user.name} (you)
+                    </td>
+                    <td>{user.classLabel ?? "—"}</td>
+                    <td>{user.points}</td>
+                  </tr>
+                </>
               )}
             </tbody>
           </table>

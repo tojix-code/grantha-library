@@ -21,7 +21,7 @@ export default async function PicksShelf() {
       <p className="muted small">
         Books your teachers chose for the class this week.
       </p>
-      <div className="grid grid-3">
+      <div className="grid grid-2">
         {picks.map((p) => (
           <BookCard
             key={p.id}

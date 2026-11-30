@@ -62,15 +62,14 @@ export default function BookCard({
     <div className="card book-card" style={{ height: "100%" }}>
       <div
         className={`book-cover ${COVER_CLASS[cover] ?? "cover-teal"}`}
-        aria-hidden="true"
       >
         <span className="cover-class">{classLabel}</span>
-        <span className="cover-title">{title}</span>
-        <span className="cover-author">{author}</span>
-        <span className="cover-glyph">{glyph}</span>
+        <h3 className="cover-title">{title}</h3>
+        <span className="cover-glyph" aria-hidden="true">
+          {glyph}
+        </span>
       </div>
       <div className="book-info">
-        <h3 style={{ fontSize: "1.05rem" }}>{title}</h3>
         <p className="small muted">
           {author} · {classLabel}
         </p>
@@ -92,7 +91,7 @@ export default function BookCard({
             <p className="small muted">{progressPct}% read</p>
           </div>
         )}
-        <p>
+        <p className="btn-row">
           <Link href={`/library/${slug}`} className="btn small">
             Open book
           </Link>{" "}

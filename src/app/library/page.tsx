@@ -193,7 +193,7 @@ export default async function LibraryPage({
           </p>
         </div>
       ) : (
-        <div className="grid grid-3">
+        <div className="grid grid-2">
           {books.map((b) => (
             <BookCard
               key={b.id}
