@@ -106,7 +106,7 @@ function fixOverflow(
 function rebalanceTail(pages: Page[]): Page[] {
   if (pages.length < 2) return pages;
   const last = pages[pages.length - 1];
-  if (last.length >= 25) return pages;
+  if (last.length >= 40) return pages;
   const prev = pages[pages.length - 2];
   const combined = [...prev, ...last];
   const half = Math.ceil(combined.length / 2);
@@ -159,7 +159,7 @@ export default function BookReader({
         measurer.innerHTML = chunksToHtml(chunks);
         return measurer.scrollHeight;
       };
-      const target = book.clientWidth < 640 ? 65 : MAX_WORDS_PER_PAGE;
+      const target = window.innerWidth < 640 ? 65 : MAX_WORDS_PER_PAGE;
       let next = evenSplit(wordsOf(paragraphs), target);
       next = fixOverflow(next, measure, contentHeight);
       next = rebalanceTail(next);
