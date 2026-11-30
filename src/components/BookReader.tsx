@@ -94,12 +94,12 @@ function measuredSplit(
   return pages.length > 0 ? pages : [[]];
 }
 
-/** If the last page is much shorter than the one before it, even out the last two. */
+/** If the last page is nearly empty, even out the last two. */
 function rebalanceTail(pages: Page[]): Page[] {
   if (pages.length < 2) return pages;
   const last = pages[pages.length - 1];
+  if (last.length >= 25) return pages;
   const prev = pages[pages.length - 2];
-  if (last.length >= 0.6 * prev.length) return pages;
   const combined = [...prev, ...last];
   const half = Math.ceil(combined.length / 2);
   const out = pages.slice(0, -2);
@@ -123,7 +123,6 @@ export default function BookReader({
   const measurerRef = useRef<HTMLDivElement>(null);
   const [pages, setPages] = useState<Page[]>(() => fixedSplit(paragraphs, 130));
   const [page, setPage] = useState(0);
-  const [debug, setDebug] = useState("");
   const [flip, setFlip] = useState<null | "fwd" | "back">(null);
   const [rotation, setRotation] = useState(0);
   const [instant, setInstant] = useState(false);
@@ -154,11 +153,6 @@ export default function BookReader({
       };
       let next = measuredSplit(wordsOf(paragraphs), measure, contentHeight);
       next = rebalanceTail(next);
-      setDebug(
-        `w=${contentWidth} h=${contentHeight} pages=[${next
-          .map((p) => p.length)
-          .join(",")}] heights=[${next.map((p) => measure(p)).join(",")}]`
-      );
       const isNewChapter = key !== lastKeyRef.current;
       lastKeyRef.current = key;
       if (mode === "content" && isNewChapter) {
@@ -314,6 +308,10 @@ export default function BookReader({
         : endFace;
   const underContent = flip === "back" ? renderChunks(pages[page]) : under;
 
+  // During a flip, show the page being turned to, so the number never lags.
+  const shownPage =
+    flip === "fwd" ? page + 1 : flip === "back" ? page - 1 : page;
+
   return (
     <div>
       <div
@@ -358,7 +356,9 @@ export default function BookReader({
           ‹ Prev
         </button>
         <span className="book3d-pageno">
-          Page {page + 1} of {total}
+          {shownPage >= total
+            ? "End of chapter"
+            : `Page ${shownPage + 1} of ${total}`}
         </span>
         <button
           type="button"
@@ -370,17 +370,16 @@ export default function BookReader({
         </button>
       </div>
       <div className="book3d-bar">
-        <div style={{ width: `${((page + 1) / total) * 100}%` }} />
+        <div
+          style={{
+            width: `${(Math.min(shownPage + 1, total) / total) * 100}%`,
+          }}
+        />
       </div>
       <p className="book3d-hint">
         Tap the right side for the next page, the left side to go back — or
         swipe.
       </p>
-      {debug ? (
-        <p className="small muted" style={{ textAlign: "center" }}>
-          debug: {debug}
-        </p>
-      ) : null}
     </div>
   );
 }
