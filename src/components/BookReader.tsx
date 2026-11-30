@@ -123,6 +123,7 @@ export default function BookReader({
   const measurerRef = useRef<HTMLDivElement>(null);
   const [pages, setPages] = useState<Page[]>(() => fixedSplit(paragraphs, 130));
   const [page, setPage] = useState(0);
+  const [debug, setDebug] = useState("");
   const [flip, setFlip] = useState<null | "fwd" | "back">(null);
   const [rotation, setRotation] = useState(0);
   const [instant, setInstant] = useState(false);
@@ -153,6 +154,11 @@ export default function BookReader({
       };
       let next = measuredSplit(wordsOf(paragraphs), measure, contentHeight);
       next = rebalanceTail(next);
+      setDebug(
+        `w=${contentWidth} h=${contentHeight} pages=[${next
+          .map((p) => p.length)
+          .join(",")}] heights=[${next.map((p) => measure(p)).join(",")}]`
+      );
       const isNewChapter = key !== lastKeyRef.current;
       lastKeyRef.current = key;
       if (mode === "content" && isNewChapter) {
@@ -370,6 +376,11 @@ export default function BookReader({
         Tap the right side for the next page, the left side to go back — or
         swipe.
       </p>
+      {debug ? (
+        <p className="small muted" style={{ textAlign: "center" }}>
+          debug: {debug}
+        </p>
+      ) : null}
     </div>
   );
 }
