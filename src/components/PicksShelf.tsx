@@ -23,21 +23,20 @@ export default async function PicksShelf() {
       </p>
       <div className="grid grid-3">
         {picks.map((p) => (
-          <div key={p.id}>
-            <BookCard
-              slug={p.book.slug}
-              title={p.book.title}
-              author={p.book.author}
-              language={p.book.language}
-              subject={p.book.subject}
-              classLabel={p.book.classLabel}
-              glyph={p.book.glyph}
-              cover={p.book.cover}
-              chapterCount={p.book._count.chapters}
-              questionCount={p.book._count.questions}
-            />
-            {p.note && <p className="small">“{p.note}” — {p.teacher.name}</p>}
-          </div>
+          <BookCard
+            key={p.id}
+            slug={p.book.slug}
+            title={p.book.title}
+            author={p.book.author}
+            language={p.book.language}
+            subject={p.book.subject}
+            classLabel={p.book.classLabel}
+            glyph={p.book.glyph}
+            cover={p.book.cover}
+            chapterCount={p.book._count.chapters}
+            questionCount={p.book._count.questions}
+            note={p.note ? `${p.note} — ${p.teacher.name}` : undefined}
+          />
         ))}
       </div>
       <p>

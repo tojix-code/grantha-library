@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+import Link from "next/link";
 import "./globals.css";
 import Header from "@/components/Header";
 
@@ -26,8 +27,20 @@ export default function RootLayout({
         </main>
         <footer className="site-footer">
           <div className="container">
-            Grantha Library — Digital Library and Knowledge Sharing Platform
-            for Government Schools · Built with Next.js, Prisma and Neon
+            <nav className="footer-links">
+              <Link href="/library">Library</Link>
+              <Link href="/videos">Videos</Link>
+              <Link href="/exam-prep">Exam Prep</Link>
+              <Link href="/login">Log in</Link>
+            </nav>
+            <p>
+              Grantha Library — Digital Library and Knowledge Sharing
+              Platform for Government Schools
+            </p>
+            <p>
+              Built with Next.js, Prisma and Supabase · Classes 6 to 12 ·
+              Kannada, Hindi and English
+            </p>
           </div>
         </footer>
       </body>

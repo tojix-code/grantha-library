@@ -53,6 +53,14 @@ export default async function DashboardPage() {
     )
   );
 
+  // The signed-in student may sit below the top 5; show their own row too.
+  const inTop = leaderboard.some((e) => e.id === user.id);
+  const userRank = inTop
+    ? leaderboard.findIndex((e) => e.id === user.id) + 1
+    : (await prisma.user.count({
+        where: { role: "STUDENT", points: { gt: user.points } },
+      })) + 1;
+
   const recommended = (
     await prisma.book.findMany({
       where: {
@@ -193,6 +201,16 @@ export default async function DashboardPage() {
                   <td>{entry.points}</td>
                 </tr>
               ))}
+              {!inTop && (
+                <tr style={{ background: "#fff3c2", fontWeight: 700 }}>
+                  <td>{userRank}</td>
+                  <td>
+                    {user.name} (you)
+                  </td>
+                  <td>{user.classLabel ?? "—"}</td>
+                  <td>{user.points}</td>
+                </tr>
+              )}
             </tbody>
           </table>
         )}

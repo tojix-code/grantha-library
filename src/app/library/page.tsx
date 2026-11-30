@@ -91,41 +91,48 @@ export default async function LibraryPage({
         Kannada, Hindi and English
       </p>
 
-      <form method="get" action="/library" className="card form-narrow">
-        <label htmlFor="q">Search by title or author</label>
-        <input
-          id="q"
-          name="q"
-          className="input"
-          type="search"
-          defaultValue={q}
-          placeholder="e.g. Science, Indian Economy…"
-        />
+      <form method="get" action="/library" className="card search-form">
+        <div className="search-row">
+          <div className="search-grow">
+            <label htmlFor="q">Search by title or author</label>
+            <input
+              id="q"
+              name="q"
+              className="input"
+              type="search"
+              defaultValue={q}
+              placeholder="e.g. Science, Indian Economy…"
+            />
+          </div>
+          <div className="search-sort">
+            <label htmlFor="sort">Sort by</label>
+            <select id="sort" name="sort" className="input" defaultValue={sort}>
+              {SORTS.map((s) => (
+                <option key={s.value} value={s.value}>
+                  {s.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <button className="btn" type="submit">
+              Search
+            </button>{" "}
+            {(q || language || subject || !Number.isNaN(classNum) || sort !== "title") && (
+              <Link href="/library" className="btn ghost">
+                Clear filters
+              </Link>
+            )}
+          </div>
+        </div>
         {language && <input type="hidden" name="language" value={language} />}
         {subject && <input type="hidden" name="subject" value={subject} />}
         {!Number.isNaN(classNum) && (
           <input type="hidden" name="classNum" value={String(classNum)} />
         )}
-        <label htmlFor="sort">Sort by</label>
-        <select id="sort" name="sort" className="input" defaultValue={sort}>
-          {SORTS.map((s) => (
-            <option key={s.value} value={s.value}>
-              {s.label}
-            </option>
-          ))}
-        </select>
-        <p style={{ marginTop: 12 }}>
-          <button className="btn" type="submit">
-            Search
-          </button>{" "}
-          {(q || language || subject || !Number.isNaN(classNum) || sort !== "title") && (
-            <Link href="/library" className="btn ghost">
-              Clear filters
-            </Link>
-          )}
-        </p>
       </form>
 
+      <p className="filter-label">Language</p>
       <div className="tabs">
         <Link href={href({ language: undefined })} className={language ? "" : "active"}>
           All languages
@@ -141,6 +148,7 @@ export default async function LibraryPage({
         ))}
       </div>
 
+      <p className="filter-label">Subject</p>
       <div className="tabs">
         <Link href={href({ subject: undefined })} className={subject ? "" : "active"}>
           All subjects
@@ -156,6 +164,7 @@ export default async function LibraryPage({
         ))}
       </div>
 
+      <p className="filter-label">Class</p>
       <div className="tabs">
         <Link
           href={href({ classNum: undefined })}
