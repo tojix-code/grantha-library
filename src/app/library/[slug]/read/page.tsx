@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import MarkReadButton from "@/components/MarkReadButton";
+import ReaderChapter from "@/components/ReaderChapter";
 import ReaderNotes from "@/components/ReaderNotes";
 
 
@@ -62,45 +62,17 @@ export default async function ReaderPage({
         </div>
       ) : (
         <>
-          <div className="card">
-            <p className="small muted">
-              {book.title} · Chapter {chapterIndex + 1} of {book.chapters.length}
-            </p>
-            <h1>{chapter.title}</h1>
-            {chapter.paragraphs.map((para, i) => (
-              <p key={i}>{para}</p>
-            ))}
-            <p style={{ marginTop: 16 }}>
-              <MarkReadButton
-                bookSlug={slug}
-                chapterIndex={chapterIndex}
-                alreadyRead={alreadyRead}
-              />
-            </p>
-            <p style={{ marginTop: 16 }}>
-              {prev !== null && (
-                <Link
-                  href={`/library/${slug}/read?chapter=${prev}`}
-                  className="btn ghost"
-                >
-                  ← Previous chapter
-                </Link>
-              )}{" "}
-              {next !== null && (
-                <Link
-                  href={`/library/${slug}/read?chapter=${next}`}
-                  className="btn"
-                >
-                  Next chapter →
-                </Link>
-              )}
-              {next === null && (
-                <Link href={`/quiz/${slug}`} className="btn amber">
-                  Finished? Take the quiz →
-                </Link>
-              )}
-            </p>
-          </div>
+          <ReaderChapter
+            bookSlug={slug}
+            bookTitle={book.title}
+            chapterTitle={chapter.title}
+            chapterLabel={`Chapter ${chapterIndex + 1} of ${book.chapters.length}`}
+            paragraphs={chapter.paragraphs}
+            chapterIndex={chapterIndex}
+            alreadyRead={alreadyRead}
+            prev={prev}
+            next={next}
+          />
 
           <div className="card">
             <h2>Margin notes — this chapter</h2>
