@@ -7,7 +7,6 @@ type Word = { word: string; paraStart: boolean };
 type Chunk = { text: string; paraStart: boolean };
 type Page = Chunk[];
 
-const MAX_WORDS_PER_PAGE = 95;
 
 function esc(s: string) {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -59,55 +58,48 @@ function renderChunks(chunks: Chunk[]) {
 }
 
 function fixedSplit(paragraphs: string[], perPage: number): Page[] {
-  return evenSplit(wordsOf(paragraphs), perPage);
-}
-
-/** Split words into pages as evenly as possible, so no page ends up nearly empty. */
-function evenSplit(words: Word[], target: number): Page[] {
-  if (words.length === 0) return [[]];
-  const total = words.length;
-  const n = total <= 60 ? 1 : Math.max(2, Math.round(total / target));
-  const base = Math.floor(total / n);
-  const extra = total % n;
+  const words = wordsOf(paragraphs);
   const pages: Page[] = [];
-  let idx = 0;
-  for (let i = 0; i < n; i++) {
-    const count = base + (i < extra ? 1 : 0);
+  for (let i = 0; i < words.length; i += perPage) {
     pages.push(
       words
-        .slice(idx, idx + count)
+        .slice(i, i + perPage)
         .map((w) => ({ text: w.word, paraStart: w.paraStart }))
     );
-    idx += count;
   }
-  return pages;
+  return pages.length > 0 ? pages : [[]];
 }
 
-/** If a page is too tall for the book, move words forward until it fits. */
-function fixOverflow(
-  pages: Page[],
+/** Fill each page to the measured page height; no word cap, so pages are full. */
+function measuredSplit(
+  words: Word[],
   measure: (chunks: Chunk[]) => number,
   maxHeight: number
 ): Page[] {
-  const out = pages.map((p) => [...p]);
-  for (let i = 0; i < out.length; i++) {
-    let guard = 0;
-    while (out[i].length > 1 && measure(out[i]) > maxHeight && guard < 60) {
-      const moved = out[i].pop()!;
-      if (i + 1 < out.length) out[i + 1].unshift(moved);
-      else out.push([moved]);
-      guard++;
+  const pages: Page[] = [];
+  let cur: Chunk[] = [];
+  for (const w of words) {
+    const candidate: Chunk[] = [
+      ...cur,
+      { text: w.word, paraStart: w.paraStart },
+    ];
+    if (cur.length > 0 && measure(candidate) > maxHeight) {
+      pages.push(cur);
+      cur = [{ text: w.word, paraStart: w.paraStart }];
+    } else {
+      cur = candidate;
     }
   }
-  return out.filter((p) => p.length > 0);
+  if (cur.length > 0) pages.push(cur);
+  return pages.length > 0 ? pages : [[]];
 }
 
-/** If the last page ended up tiny, even out the last two pages. */
+/** If the last page is much shorter than the one before it, even out the last two. */
 function rebalanceTail(pages: Page[]): Page[] {
   if (pages.length < 2) return pages;
   const last = pages[pages.length - 1];
-  if (last.length >= 40) return pages;
   const prev = pages[pages.length - 2];
+  if (last.length >= 0.6 * prev.length) return pages;
   const combined = [...prev, ...last];
   const half = Math.ceil(combined.length / 2);
   const out = pages.slice(0, -2);
@@ -129,7 +121,7 @@ export default function BookReader({
 }) {
   const bookRef = useRef<HTMLDivElement>(null);
   const measurerRef = useRef<HTMLDivElement>(null);
-  const [pages, setPages] = useState<Page[]>(() => fixedSplit(paragraphs, 80));
+  const [pages, setPages] = useState<Page[]>(() => fixedSplit(paragraphs, 130));
   const [page, setPage] = useState(0);
   const [flip, setFlip] = useState<null | "fwd" | "back">(null);
   const [rotation, setRotation] = useState(0);
@@ -159,9 +151,7 @@ export default function BookReader({
         measurer.innerHTML = chunksToHtml(chunks);
         return measurer.scrollHeight;
       };
-      const target = window.innerWidth < 640 ? 65 : MAX_WORDS_PER_PAGE;
-      let next = evenSplit(wordsOf(paragraphs), target);
-      next = fixOverflow(next, measure, contentHeight);
+      let next = measuredSplit(wordsOf(paragraphs), measure, contentHeight);
       next = rebalanceTail(next);
       const isNewChapter = key !== lastKeyRef.current;
       lastKeyRef.current = key;
