@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import BookReader from "./BookReader";
 import MarkReadButton from "./MarkReadButton";
@@ -29,8 +29,11 @@ export default function ReaderChapter({
   next: number | null;
 }) {
   const [book3d, setBook3d] = useState(false);
+  // If the reader taps the toggle before this effect runs, their tap wins.
+  const touchedRef = useRef(false);
 
   useEffect(() => {
+    if (touchedRef.current) return;
     try {
       setBook3d(window.localStorage.getItem(STORAGE_KEY) === "1");
     } catch {
@@ -39,6 +42,7 @@ export default function ReaderChapter({
   }, []);
 
   function toggleBook3d() {
+    touchedRef.current = true;
     setBook3d((v) => {
       const nextValue = !v;
       try {
@@ -112,7 +116,11 @@ export default function ReaderChapter({
       </div>
       <h1>{chapterTitle}</h1>
       {book3d ? (
-        <BookReader paragraphs={paragraphs} endCard={endCard} />
+        <BookReader
+          key={chapterIndex}
+          paragraphs={paragraphs}
+          endCard={endCard}
+        />
       ) : (
         <>
           {paragraphs.map((para, i) => (

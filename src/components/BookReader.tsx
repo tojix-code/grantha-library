@@ -2,11 +2,44 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
+import { PageFlip } from "page-flip";
 
 type Word = { word: string; paraStart: boolean };
 type Chunk = { text: string; paraStart: boolean };
 type Page = Chunk[];
 
+/* Page size for the flip book (StPageFlip, stretch mode): a tall book page,
+   like the manga reader this replaces the CSS fold with. One page on a
+   phone, a two-page spread on a wide screen, same page size either way. */
+const PAGE_W = 480;
+const PAGE_H = 640;
+const RATIO = PAGE_W / PAGE_H;
+const MIN_W = 200;
+const MAX_W = 480;
+
+/** Padding of a flip page; must match .flip-page in globals.css. */
+function pagePadding(): { x: number; y: number } {
+  return window.innerWidth <= 640 ? { x: 20, y: 24 } : { x: 28, y: 30 };
+}
+
+type Geometry = { portrait: boolean; pageWidth: number; pageHeight: number };
+
+/** Mirror of StPageFlip's stretch-mode size math (Render.calculateBoundsRect). */
+function computeGeometry(blockWidth: number): Geometry {
+  const portrait = blockWidth < MIN_W * 2;
+  let pageWidth = portrait ? blockWidth : blockWidth / 2;
+  if (pageWidth > MAX_W) pageWidth = MAX_W;
+  const pageHeight = pageWidth / RATIO;
+  return { portrait, pageWidth, pageHeight };
+}
+
+function sameGeometry(a: Geometry, b: Geometry): boolean {
+  return (
+    a.portrait === b.portrait &&
+    Math.abs(a.pageWidth - b.pageWidth) < 2 &&
+    Math.abs(a.pageHeight - b.pageHeight) < 2
+  );
+}
 
 function esc(s: string) {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -57,19 +90,6 @@ function renderChunks(chunks: Chunk[]) {
   );
 }
 
-function fixedSplit(paragraphs: string[], perPage: number): Page[] {
-  const words = wordsOf(paragraphs);
-  const pages: Page[] = [];
-  for (let i = 0; i < words.length; i += perPage) {
-    pages.push(
-      words
-        .slice(i, i + perPage)
-        .map((w) => ({ text: w.word, paraStart: w.paraStart }))
-    );
-  }
-  return pages.length > 0 ? pages : [[]];
-}
-
 /** Fill each page to the measured page height; no word cap, so pages are full. */
 function measuredSplit(
   words: Word[],
@@ -108,9 +128,32 @@ function rebalanceTail(pages: Page[]): Page[] {
 }
 
 /**
- * A single-page 3D book: the chapter text is split into pages and each page
- * turns with a fold (rotateY around the left spine). The turning page has two
- * faces — the page leaving and the page arriving — over a static page beneath.
+ * Hand the book's page divs back to React before it reconciles them.
+ * The flip book moves the page divs into its own wrapper and sets their
+ * styles; destroying it the usual way would also remove the host element,
+ * so the teardown below clears the pages and drops the library's wrappers
+ * and listeners without touching the host. The abandoned render loop then
+ * has no pages left to draw, so it is a harmless no-op until unmount.
+ */
+function teardown(pf: PageFlip | null): void {
+  if (!pf) return;
+  try {
+    pf.clear();
+  } catch {
+    // already cleared
+  }
+  try {
+    pf.getUI().destroy();
+  } catch {
+    // already destroyed
+  }
+}
+
+/**
+ * The 3D book, now on the real StPageFlip library (page-flip 2.0.7): a
+ * genuine page curl with shadows, drag-a-corner, tap-a-side and swipe.
+ * The chapter text is split into measured pages (same fill logic as
+ * before); the end-of-chapter card is the last page of the book.
  */
 export default function BookReader({
   paragraphs,
@@ -119,66 +162,114 @@ export default function BookReader({
   paragraphs: string[];
   endCard: ReactNode;
 }) {
-  const bookRef = useRef<HTMLDivElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const hostRef = useRef<HTMLDivElement>(null);
   const measurerRef = useRef<HTMLDivElement>(null);
-  const [pages, setPages] = useState<Page[]>(() => fixedSplit(paragraphs, 130));
+  const pfRef = useRef<PageFlip | null>(null);
+  const geometryRef = useRef<Geometry | null>(null);
+  const pagesSigRef = useRef("");
+  const startPageRef = useRef(0);
+  const [pages, setPages] = useState<Page[]>([]);
+  const [measured, setMeasured] = useState(false);
   const [page, setPage] = useState(0);
-  const [flip, setFlip] = useState<null | "fwd" | "back">(null);
-  const [rotation, setRotation] = useState(0);
-  const [instant, setInstant] = useState(false);
-  const touchX = useRef<number | null>(null);
-
+  const [portrait, setPortrait] = useState(true);
   const pageRef = useRef(page);
   pageRef.current = page;
-  const pagesRef = useRef(pages);
-  pagesRef.current = pages;
-  const flipRef = useRef(flip);
-  flipRef.current = flip;
-  const lastKeyRef = useRef("");
 
-  const paginate = useCallback(
-    (mode: "content" | "resize") => {
-      if (flipRef.current) return;
-      const key = paragraphs.join("\n");
-      if (mode === "content" && key === lastKeyRef.current) return;
-      const book = bookRef.current;
-      const measurer = measurerRef.current;
-      if (!book || !measurer) return;
-      const contentWidth = Math.max(200, book.clientWidth - 60);
-      const contentHeight = Math.max(200, book.clientHeight - 56);
-      measurer.style.width = `${contentWidth}px`;
-      const measure = (chunks: Chunk[]) => {
-        measurer.innerHTML = chunksToHtml(chunks);
-        return measurer.scrollHeight;
-      };
-      let next = measuredSplit(wordsOf(paragraphs), measure, contentHeight);
-      next = rebalanceTail(next);
-      const isNewChapter = key !== lastKeyRef.current;
-      lastKeyRef.current = key;
-      if (mode === "content" && isNewChapter) {
-        setPages(next);
-        setPage(0);
-      } else {
-        const frac =
-          pagesRef.current.length > 1
-            ? pageRef.current / (pagesRef.current.length - 1)
-            : 0;
-        setPages(next);
-        setPage(Math.min(next.length - 1, Math.round(frac * (next.length - 1))));
-      }
-    },
-    [paragraphs]
-  );
+  const paragraphsKey = paragraphs.join("\n");
+  const paragraphsRef = useRef(paragraphs);
+  paragraphsRef.current = paragraphs;
 
+  const paginate = useCallback(() => {
+    const host = hostRef.current;
+    const measurer = measurerRef.current;
+    if (!host || !measurer) return;
+    const g = computeGeometry(host.clientWidth);
+    const pad = pagePadding();
+    const contentWidth = Math.max(160, g.pageWidth - pad.x * 2);
+    const contentHeight = Math.max(160, g.pageHeight - pad.y * 2);
+    measurer.style.width = `${contentWidth}px`;
+    const measure = (chunks: Chunk[]) => {
+      measurer.innerHTML = chunksToHtml(chunks);
+      return measurer.scrollHeight;
+    };
+    let next = measuredSplit(wordsOf(paragraphsRef.current), measure, contentHeight);
+    next = rebalanceTail(next);
+    const sig = next.map((p) => p.map((c) => c.text).join(" ")).join("\n---\n");
+    if (sig === pagesSigRef.current) return;
+    pagesSigRef.current = sig;
+    geometryRef.current = g;
+    setPortrait(g.portrait);
+    setPages(next);
+    setMeasured(true);
+  }, []);
+
+  // First pagination, before paint. The chapter is fixed for this mount
+  // (ReaderChapter keys BookReader by chapter), so this runs once.
   useLayoutEffect(() => {
-    paginate("content");
-  }, [paginate]);
+    paginate();
+  }, [paragraphsKey, paginate]);
 
+  // Build the flip book once the pages are rendered.
+  useLayoutEffect(() => {
+    if (!measured || pages.length === 0) return;
+    const host = hostRef.current;
+    const root = rootRef.current;
+    if (!host || !root) return;
+    if (!host.isConnected) root.appendChild(host);
+    const items = Array.from(host.querySelectorAll<HTMLElement>(".flip-page"));
+    if (items.length === 0) return;
+    const pf = new PageFlip(host, {
+      width: PAGE_W,
+      height: PAGE_H,
+      size: "stretch",
+      minWidth: MIN_W,
+      maxWidth: MAX_W,
+      minHeight: 280,
+      maxHeight: PAGE_H,
+      drawShadow: true,
+      flippingTime: 700,
+      usePortrait: true,
+      autoSize: true,
+      maxShadowOpacity: 1,
+      showCover: false,
+      mobileScrollSupport: true,
+      swipeDistance: 30,
+      clickEventForward: true,
+      useMouseEvents: true,
+      showPageCorners: true,
+      disableFlipByClick: false,
+      startPage: Math.min(startPageRef.current, items.length - 1),
+    });
+    startPageRef.current = 0;
+    pf.on("flip", (e) => {
+      if (typeof e.data === "number") setPage(e.data);
+    });
+    pf.loadFromHTML(items);
+    pfRef.current = pf;
+    return () => {
+      pfRef.current = null;
+      teardown(pf);
+    };
+  }, [measured, pages]);
+
+  // Re-paginate when the width changes (resize / rotate). The book is torn
+  // down first so React can reconcile the page divs safely.
   useEffect(() => {
     let t: ReturnType<typeof setTimeout>;
     const onResize = () => {
       clearTimeout(t);
-      t = setTimeout(() => paginate("resize"), 150);
+      t = setTimeout(() => {
+        const host = hostRef.current;
+        const pf = pfRef.current;
+        if (!host || !pf) return;
+        const g = computeGeometry(host.clientWidth);
+        if (geometryRef.current && sameGeometry(g, geometryRef.current)) return;
+        startPageRef.current = pageRef.current;
+        teardown(pf);
+        pfRef.current = null;
+        paginate();
+      }, 200);
     };
     window.addEventListener("resize", onResize);
     return () => {
@@ -187,133 +278,29 @@ export default function BookReader({
     };
   }, [paginate]);
 
-  const goNext = useCallback(() => {
-    if (flipRef.current || pageRef.current >= pagesRef.current.length) return;
-    setFlip("fwd");
-    requestAnimationFrame(() => setRotation(-180));
-  }, []);
-
-  const goPrev = useCallback(() => {
-    if (flipRef.current || pageRef.current === 0) return;
-    setFlip("back");
-    setInstant(true);
-    setRotation(-180);
-    requestAnimationFrame(() => {
-      setInstant(false);
-      setRotation(0);
-    });
-  }, []);
-
-  const onFlipEnd = (e: React.TransitionEvent) => {
-    if (e.propertyName !== "transform") return;
-    if (flipRef.current === "fwd") {
-      setPage(pageRef.current + 1);
-      setFlip(null);
-      setInstant(true);
-      setRotation(0);
-      requestAnimationFrame(() => setInstant(false));
-    } else if (flipRef.current === "back") {
-      setPage(pageRef.current - 1);
-      setFlip(null);
-      setInstant(true);
-      requestAnimationFrame(() => setInstant(false));
-    }
-  };
-
+  // Keyboard: arrows turn the page.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "ArrowRight") goNext();
-      if (e.key === "ArrowLeft") goPrev();
+      if (e.key === "ArrowRight") pfRef.current?.flipNext();
+      if (e.key === "ArrowLeft") pfRef.current?.flipPrev();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [goNext, goPrev]);
+  }, []);
 
-  const onBookClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (flip) return;
-    if (window.getSelection()?.toString()) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width;
-    if (x > 0.65) goNext();
-    else if (x < 0.35) goPrev();
-  };
-
-  const onTouchStart = (e: React.TouchEvent) => {
-    touchX.current = e.touches[0].clientX;
-  };
-  const onTouchEnd = (e: React.TouchEvent) => {
-    if (touchX.current === null) return;
-    const dx = e.changedTouches[0].clientX - touchX.current;
-    touchX.current = null;
-    if (dx < -40) goNext();
-    else if (dx > 40) goPrev();
-  };
-
-  const total = pages.length;
-  const atEnd = page >= total;
-
-  const endFace = (
-    <div className="book3d-end">
-      <p className="book3d-text">End of chapter</p>
-    </div>
-  );
-
-  if (atEnd) {
-    return (
-      <div>
-        <div
-          ref={measurerRef}
-          aria-hidden="true"
-          className="book3d-text"
-          style={{
-            position: "fixed",
-            left: -9999,
-            top: 0,
-            visibility: "hidden",
-            pointerEvents: "none",
-          }}
-        />
-        <div className="book3d">
-          <div className="book3d-page">
-            <div className="book3d-end">{endCard}</div>
-          </div>
-        </div>
-        <div className="book3d-controls">
-          <button
-            type="button"
-            className="btn small ghost"
-            onClick={() => setPage(total - 1)}
-          >
-            ‹ Back to last page
-          </button>
-          <span className="book3d-pageno">End of chapter</span>
-          <span style={{ width: 90 }} />
-        </div>
-        <div className="book3d-bar">
-          <div style={{ width: "100%" }} />
-        </div>
-      </div>
-    );
-  }
-
-  const under =
-    page + 1 < total ? renderChunks(pages[page + 1]) : endFace;
-  const flipFront =
-    flip === "back" ? renderChunks(pages[page - 1]) : renderChunks(pages[page]);
-  const flipBack =
-    flip === "back"
-      ? renderChunks(pages[page])
-      : page + 1 < total
-        ? renderChunks(pages[page + 1])
-        : endFace;
-  const underContent = flip === "back" ? renderChunks(pages[page]) : under;
-
-  // During a flip, show the page being turned to, so the number never lags.
-  const shownPage =
-    flip === "fwd" ? page + 1 : flip === "back" ? page - 1 : page;
+  const total = pages.length + 1; // text pages + the end page
+  const atEnd = page >= total - 1;
+  const pageno = atEnd
+    ? "End of chapter"
+    : portrait
+      ? `Page ${page + 1} of ${total}`
+      : `Pages ${page + 1}–${Math.min(page + 2, total)} of ${total}`;
+  const progress = portrait
+    ? ((page + 1) / total) * 100
+    : (Math.min(page + 2, total) / total) * 100;
 
   return (
-    <div>
+    <div ref={rootRef}>
       <div
         ref={measurerRef}
         aria-hidden="true"
@@ -326,59 +313,40 @@ export default function BookReader({
           pointerEvents: "none",
         }}
       />
-      <div
-        className="book3d"
-        ref={bookRef}
-        onClick={onBookClick}
-        onTouchStart={onTouchStart}
-        onTouchEnd={onTouchEnd}
-      >
-        <div className="book3d-page">{underContent}</div>
-        <div
-          className={`book3d-flip${instant ? " instant" : ""}`}
-          style={{
-            transform:
-              rotation === -180 ? "rotateY(-180deg)" : "rotateY(0deg)",
-          }}
-          onTransitionEnd={onFlipEnd}
-        >
-          <div className="book3d-face">{flipFront}</div>
-          <div className="book3d-face back">{flipBack}</div>
+      <div ref={hostRef} className="flipbook-host">
+        {pages.map((p, i) => (
+          <div key={i} className="flip-page" data-density="soft">
+            {renderChunks(p)}
+          </div>
+        ))}
+        <div key="end" className="flip-page flip-page-end" data-density="hard">
+          {endCard}
         </div>
       </div>
       <div className="book3d-controls">
         <button
           type="button"
           className="btn small ghost"
-          onClick={goPrev}
-          disabled={page === 0 || flip !== null}
+          onClick={() => pfRef.current?.flipPrev()}
+          disabled={page === 0}
         >
           ‹ Prev
         </button>
-        <span className="book3d-pageno">
-          {shownPage >= total
-            ? "End of chapter"
-            : `Page ${shownPage + 1} of ${total}`}
-        </span>
+        <span className="book3d-pageno">{pageno}</span>
         <button
           type="button"
           className="btn small"
-          onClick={goNext}
-          disabled={flip !== null}
+          onClick={() => pfRef.current?.flipNext()}
+          disabled={atEnd}
         >
           Next ›
         </button>
       </div>
       <div className="book3d-bar">
-        <div
-          style={{
-            width: `${(Math.min(shownPage + 1, total) / total) * 100}%`,
-          }}
-        />
+        <div style={{ width: `${progress}%` }} />
       </div>
       <p className="book3d-hint">
-        Tap the right side for the next page, the left side to go back — or
-        swipe.
+        Drag a corner, tap a side, or swipe to turn the page.
       </p>
     </div>
   );
