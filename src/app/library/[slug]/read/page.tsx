@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import ReaderChapter from "@/components/ReaderChapter";
+import PdfReaderChapter from "@/components/PdfReaderChapter";
 import ReaderNotes from "@/components/ReaderNotes";
 
 
@@ -62,17 +63,31 @@ export default async function ReaderPage({
         </div>
       ) : (
         <>
-          <ReaderChapter
-            bookSlug={slug}
-            bookTitle={book.title}
-            chapterTitle={chapter.title}
-            chapterLabel={`Chapter ${chapterIndex + 1} of ${book.chapters.length}`}
-            paragraphs={chapter.paragraphs}
-            chapterIndex={chapterIndex}
-            alreadyRead={alreadyRead}
-            prev={prev}
-            next={next}
-          />
+          {chapter.pdfUrl ? (
+            <PdfReaderChapter
+              bookSlug={slug}
+              bookTitle={book.title}
+              chapterTitle={chapter.title}
+              chapterLabel={`Chapter ${chapterIndex + 1} of ${book.chapters.length}`}
+              pdfUrl={chapter.pdfUrl}
+              chapterIndex={chapterIndex}
+              alreadyRead={alreadyRead}
+              prev={prev}
+              next={next}
+            />
+          ) : (
+            <ReaderChapter
+              bookSlug={slug}
+              bookTitle={book.title}
+              chapterTitle={chapter.title}
+              chapterLabel={`Chapter ${chapterIndex + 1} of ${book.chapters.length}`}
+              paragraphs={chapter.paragraphs}
+              chapterIndex={chapterIndex}
+              alreadyRead={alreadyRead}
+              prev={prev}
+              next={next}
+            />
+          )}
 
           <div className="card">
             <h2>Margin notes — this chapter</h2>

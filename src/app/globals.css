@@ -382,6 +382,24 @@ label { display: block; font-weight: 600; margin: 12px 0 4px; }
   text-align: center;
   gap: 6px;
 }
+/* A flip page that holds one rendered PDF page (no padding; the image
+   is the whole page). */
+.flip-page-pdf { padding: 0; background: #fff; }
+.flip-page-pdf img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #fff;
+}
+.flip-page-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
 .book3d-text {
   font-family: Georgia, "Times New Roman", Times, serif;
   font-size: 1.35rem;

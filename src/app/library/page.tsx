@@ -55,7 +55,10 @@ export default async function LibraryPage({
           }
         : {}),
     },
-    include: { _count: { select: { chapters: true, questions: true } } },
+    include: {
+      _count: { select: { chapters: true, questions: true } },
+      chapters: { select: { pdfUrl: true } },
+    },
     orderBy:
       sort === "class"
         ? [{ classNum: "asc" }, { title: "asc" }]
@@ -207,6 +210,7 @@ export default async function LibraryPage({
               cover={b.cover}
               chapterCount={b._count.chapters}
               questionCount={b._count.questions}
+              isPdf={b.chapters.some((c) => c.pdfUrl)}
             />
           ))}
         </div>

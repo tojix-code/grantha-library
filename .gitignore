@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# generated pdf.js worker (rebuilt by `npm run prebuild`)
+public/pdf.worker.min.mjs

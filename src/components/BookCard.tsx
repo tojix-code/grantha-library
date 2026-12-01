@@ -13,6 +13,7 @@ export type BookCardProps = {
   questionCount: number;
   progressPct?: number; // 0-100, when the reader has started this book
   note?: string; // teacher's pick note, shown inside the card
+  isPdf?: boolean; // true when the book's chapters are real PDF files
 };
 
 const COVER_CLASS: Record<string, string> = {
@@ -47,6 +48,7 @@ export default function BookCard({
   questionCount,
   progressPct,
   note,
+  isPdf,
 }: BookCardProps) {
   // Some books have the language as their subject (e.g. English / English);
   // show that chip only once.
@@ -79,6 +81,7 @@ export default function BookCard({
               {chip}
             </span>
           ))}
+          {isPdf && <span className="chip">PDF</span>}
           <span className="chip amber">
             {chapterCount} chapters · {questionCount} quiz questions
           </span>
@@ -95,9 +98,11 @@ export default function BookCard({
           <Link href={`/library/${slug}`} className="btn small">
             Open book
           </Link>{" "}
-          <Link href={`/quiz/${slug}`} className="btn small ghost">
-            Take quiz
-          </Link>
+          {questionCount > 0 && (
+            <Link href={`/quiz/${slug}`} className="btn small ghost">
+              Take quiz
+            </Link>
+          )}
         </p>
         {note && (
           <p className="small pick-note">&ldquo;{note}&rdquo;</p>

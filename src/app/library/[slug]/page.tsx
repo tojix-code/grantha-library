@@ -73,6 +73,9 @@ export default async function BookDetailPage({
           <span className="chip">{book.language}</span>
           <span className="chip">{book.subject}</span>
           <span className="chip">{book.classLabel}</span>
+          {book.chapters.some((c) => c.pdfUrl) && (
+            <span className="chip">Real NCERT PDF</span>
+          )}
           <span className="chip amber">
             {book.chapters.length} chapters · {book._count.questions} quiz
             questions
@@ -94,9 +97,11 @@ export default async function BookDetailPage({
           <Link href={`/library/${slug}/read`} className="btn">
             Read
           </Link>{" "}
-          <Link href={`/quiz/${slug}`} className="btn amber">
-            Take quiz
-          </Link>{" "}
+          {book._count.questions > 0 && (
+            <Link href={`/quiz/${slug}`} className="btn amber">
+              Take quiz
+            </Link>
+          )}{" "}
           {user ? (
             <BookmarkButton bookSlug={slug} initialBookmarked={Boolean(bookmarked)} />
           ) : (
@@ -119,7 +124,8 @@ export default async function BookDetailPage({
                   <td>
                     <Link href={`/library/${slug}/read?chapter=${c.index}`}>
                       Chapter {c.index + 1}: {c.title}
-                    </Link>
+                    </Link>{" "}
+                    {c.pdfUrl && <span className="chip">PDF</span>}
                   </td>
                   <td style={{ width: 90 }}>
                     {user && readSet.has(c.index) ? "✓ Read" : ""}

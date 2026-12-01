@@ -90,6 +90,9 @@ model Chapter {
   index      Int
   title      String
   paragraphs String[]
+  // Set for a real PDF chapter (an NCERT textbook chapter): the chapter
+  // has no typed paragraphs — the reader opens the PDF itself in 3D.
+  pdfUrl     String?
 
   @@unique([bookId, index])
 }
