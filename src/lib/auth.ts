@@ -38,6 +38,15 @@ export const auth = betterAuth({
   baseURL:
     process.env.BETTER_AUTH_URL ??
     "https://grantha-library-tojix-codes-projects.vercel.app",
+  // The site answers on two addresses (the short grantha-library.vercel.app
+  // and the long tojix-codes-projects one), plus localhost in dev.
+  // better-auth only trusts baseURL by default, so a login from the other
+  // address was rejected with "Invalid origin". Trust all three.
+  trustedOrigins: [
+    "https://grantha-library.vercel.app",
+    "https://grantha-library-tojix-codes-projects.vercel.app",
+    "http://localhost:3000",
+  ],
   emailAndPassword: {
     enabled: true,
     // The old register form allowed 6+ characters; keep that rule.
