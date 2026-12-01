@@ -35,10 +35,15 @@ export async function GET(request: Request) {
 
   let res: Response;
   try {
+    // NCERT only serves the file to what looks like a real browser
+    // visiting from its own textbook page, so send a browser
+    // User-Agent and that page as the referer.
     res = await fetch(target.toString(), {
       headers: {
         "User-Agent":
-          "Grantha-Library/1.0 (school library; fetches free NCERT PDFs)",
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+        Referer: "https://ncert.nic.in/textbook.php",
+        Accept: "application/pdf,*/*",
       },
     });
   } catch {

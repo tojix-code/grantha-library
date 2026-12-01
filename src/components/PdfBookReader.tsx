@@ -6,7 +6,8 @@ import { PageFlip } from "page-flip";
 import * as pdfjsLib from "pdfjs-dist";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 
-pdfjsLib.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+  "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.2.67/pdf.worker.min.mjs";
 
 /* The flip book over a real PDF chapter (StPageFlip, stretch mode).
    Each PDF page is rendered to an image and becomes one flip page, so
