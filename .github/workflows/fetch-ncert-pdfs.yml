@@ -1,0 +1,37 @@
+# Fetch NCERT PDFs — add this file to the repo at
+# .github/workflows/fetch-ncert-pdfs.yml (GitHub web UI: Add file >
+# Create new file), then run it once from the Actions tab.
+# It downloads the 25 official NCERT chapter PDFs for the three Class 8
+# books into public/ncert-pdfs/ and commits them, so the Grantha reader
+# serves them from the app itself. (Vercel cannot fetch them from
+# ncert.nic.in at runtime — its servers get a 502 from NCERT.)
+name: Fetch NCERT PDFs
+
+on:
+  workflow_dispatch:
+
+jobs:
+  fetch-pdfs:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download the NCERT chapter PDFs
+        run: |
+          mkdir -p public/ncert-pdfs
+          cd public/ncert-pdfs
+          for code in hecu101 hecu102 hecu103 hecu104 hecu105 hecu106 hecu107 hecu108 hecu109 hecu110 hecu111 hecu112 hecu113 hegp101 hegp102 hegp103 hegp104 hegp105 hegp106 hegp107 hepr101 hepr102 hepr103 hepr104 hepr105; do
+            curl -fSL -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36" -o "$code.pdf" "https://ncert.nic.in/textbook/pdf/$code.pdf"
+          done
+          ls -lh
+
+      - name: Commit the PDFs to the repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add public/ncert-pdfs
+          git diff --cached --quiet && echo "No PDFs downloaded, nothing to commit." && exit 0
+          git commit -m "Add NCERT chapter PDFs for the 3D reader"
+          git push
