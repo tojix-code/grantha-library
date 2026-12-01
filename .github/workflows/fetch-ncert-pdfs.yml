@@ -23,7 +23,7 @@ jobs:
           mkdir -p public/ncert-pdfs
           cd public/ncert-pdfs
           for code in hecu101 hecu102 hecu103 hecu104 hecu105 hecu106 hecu107 hecu108 hecu109 hecu110 hecu111 hecu112 hecu113 hegp101 hegp102 hegp103 hegp104 hegp105 hegp106 hegp107 hepr101 hepr102 hepr103 hepr104 hepr105; do
-            curl -fSL -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36" -o "$code.pdf" "https://ncert.nic.in/textbook/pdf/$code.pdf"
+            curl -kfSL -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36" -o "$code.pdf" "https://ncert.nic.in/textbook/pdf/$code.pdf"
           done
           ls -lh
 
