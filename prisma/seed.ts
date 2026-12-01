@@ -75,6 +75,25 @@ function classNum(label: string): number {
   return m ? parseInt(m[1], 10) : 0;
 }
 
+async function ensureCredentialAccount(userId: string, hash: string) {
+  // better-auth keeps passwords in Account (providerId "credential"),
+  // not in User.password. The seed writes both so email login works
+  // straight after a fresh seed. Idempotent: safe to re-run.
+  const existing = await prisma.account.findFirst({
+    where: { userId, providerId: "credential" },
+  });
+  if (!existing) {
+    await prisma.account.create({
+      data: {
+        accountId: userId,
+        providerId: "credential",
+        userId,
+        password: hash,
+      },
+    });
+  }
+}
+
 async function main() {
   const catalog: Catalog = JSON.parse(
     fs.readFileSync(path.join(SEED_DIR, "catalog.json"), "utf-8")
@@ -107,6 +126,7 @@ async function main() {
       points: catalog.seed.points,
     },
   });
+  await ensureCredentialAccount(aditya.id, studentHash);
 
   const teacher = await prisma.user.upsert({
     where: { email: "teacher@grantha.local" },
@@ -119,8 +139,9 @@ async function main() {
       school: "Govt. High School",
     },
   });
+  await ensureCredentialAccount(teacher.id, teacherHash);
 
-  await prisma.user.upsert({
+  const admin = await prisma.user.upsert({
     where: { email: "admin@grantha.local" },
     update: {},
     create: {
@@ -131,6 +152,7 @@ async function main() {
       school: "Govt. High School",
     },
   });
+  await ensureCredentialAccount(admin.id, adminHash);
 
   // Leaderboard students from the demo (names and points as in the demo).
   const emailFor = (name: string) =>
@@ -138,7 +160,7 @@ async function main() {
     "@grantha.local";
   for (const entry of catalog.leaderboard) {
     if (entry.isYou) continue; // that's Aditya
-    await prisma.user.upsert({
+    const lb = await prisma.user.upsert({
       where: { email: emailFor(entry.name) },
       update: { points: entry.points },
       create: {
@@ -151,6 +173,7 @@ async function main() {
         points: entry.points,
       },
     });
+    await ensureCredentialAccount(lb.id, studentHash);
   }
 
   // --- Books, chapters, questions ---

@@ -24,17 +24,23 @@ enum ContentStatus {
 }
 
 model User {
-  id         String   @id @default(cuid())
-  name       String
-  email      String   @unique
-  password   String // bcrypt hash
-  role       Role     @default(STUDENT)
-  classLabel String?
-  school     String?
-  points     Int      @default(0)
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  id            String   @id @default(cuid())
+  name          String
+  email         String   @unique
+  emailVerified Boolean  @default(false)
+  image         String?
+  password      String // legacy bcrypt hash — kept so the better-auth
+  // migration can copy it into the credential Account row.
+  // New passwords live in Account.password; see src/lib/auth.ts.
+  role          Role     @default(STUDENT)
+  classLabel    String?
+  school        String?
+  points        Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
+  sessions          Session[]
+  accounts          Account[]
   notes             ReaderNote[]
   progress          ReadingProgress[]
   attempts          QuizAttempt[]
@@ -265,4 +271,48 @@ model QotdAttempt {
   createdAt  DateTime @default(now())
 
   @@unique([userId, date])
+}
+
+// --- better-auth core tables ---
+// Managed by better-auth (Prisma adapter). The Session and Account rows
+// are created by better-auth itself; the one-off script
+// prisma/migrate-to-better-auth.ts copies each existing user's bcrypt hash
+// from User.password into a credential Account row.
+
+model Session {
+  id        String   @id @default(cuid())
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Account {
+  id                    String    @id @default(cuid())
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+}
+
+model Verification {
+  id         String    @id @default(cuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime?
+  updatedAt  DateTime?
 }

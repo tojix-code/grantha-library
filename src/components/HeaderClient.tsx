@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { authClient } from "@/lib/auth-client";
 
 export type HeaderMe = {
   id: string;
@@ -29,7 +30,7 @@ export default function HeaderClient({ me }: { me: HeaderMe }) {
   const pathname = usePathname();
 
   async function logout() {
-    await fetch("/api/auth/logout", { method: "POST" });
+    await authClient.signOut();
     window.location.href = "/login";
   }
 

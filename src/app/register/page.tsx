@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { authClient } from "@/lib/auth-client";
 
 const CLASSES = ["Class 6", "Class 7", "Class 8", "Class 9", "Class 10", "Class 11", "Class 12"];
 
@@ -21,22 +22,17 @@ export default function RegisterPage() {
     e.preventDefault();
     setError("");
     setBusy(true);
-    const res = await fetch("/api/auth/register", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        name,
-        email,
-        password,
-        role,
-        classLabel: role === "STUDENT" ? classLabel : "",
-        school,
-      }),
+    const { error } = await authClient.signUp.email({
+      name,
+      email,
+      password,
+      role,
+      classLabel: role === "STUDENT" ? classLabel : "",
+      school,
     });
-    const data = await res.json();
     setBusy(false);
-    if (!res.ok) {
-      setError(data.error ?? "Could not create the account.");
+    if (error) {
+      setError(error.message ?? "Could not create the account.");
       return;
     }
     router.push("/dashboard");
