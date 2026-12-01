@@ -48,7 +48,7 @@ export default function MarkReadButton({
         disabled={busy || done}
         onClick={markRead}
       >
-        {done ? "✓ Chapter read" : "Mark this chapter as read"}
+        {busy ? "Saving…" : done ? "✓ Chapter read" : "Mark this chapter as read"}
       </button>
       {message && <p className="success small">{message}</p>}
     </div>

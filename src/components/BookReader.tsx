@@ -12,7 +12,7 @@ type Page = Chunk[];
    like the manga reader this replaces the CSS fold with. One page on a
    phone, a two-page spread on a wide screen, same page size either way. */
 const PAGE_W = 480;
-const PAGE_H = 640;
+const PAGE_H = 600;
 const RATIO = PAGE_W / PAGE_H;
 const MIN_W = 200;
 const MAX_W = 480;
