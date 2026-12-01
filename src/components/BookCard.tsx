@@ -35,6 +35,27 @@ const COVER_CLASS: Record<string, string> = {
   rose: "cover-rose",
 };
 
+// Real photographs (Pexels) for the 16 seeded books, one per cover key.
+// A cover key with no photo here falls back to the plain colour tile.
+const COVER_PHOTO: Record<string, string> = {
+  teal: "https://images.pexels.com/photos/18955749/pexels-photo-18955749.jpeg?auto=compress&cs=tinysrgb&w=600&h=900&fit=crop",
+  river: "https://images.pexels.com/photos/36123978/pexels-photo-36123978.jpeg?auto=compress&cs=tinysrgb&w=600&h=900&fit=crop",
+  amber: "https://images.pexels.com/photos/6248721/pexels-photo-6248721.jpeg?auto=compress&cs=tinysrgb&w=600&h=900&fit=crop",
+  leaf: "https://images.pexels.com/photos/14580623/pexels-photo-14580623.jpeg?auto=compress&cs=tinysrgb&w=600&h=900&fit=crop",
+  grid: "https://images.pexels.com/photos/5184955/pexels-photo-5184955.jpeg?auto=compress&cs=tinysrgb&w=600&h=900&fit=crop",
+  flag: "https://images.pexels.com/photos/9212237/pexels-photo-9212237.jpeg?auto=compress&cs=tinysrgb&w=600&h=900&fit=crop",
+  stone: "https://images.pexels.com/photos/6414010/pexels-photo-6414010.jpeg?auto=compress&cs=tinysrgb&w=600&h=900&fit=crop",
+  drop: "https://images.pexels.com/photos/59831/water-drop-rain-falling-pouring-59831.jpeg?auto=compress&cs=tinysrgb&w=600&h=900&fit=crop",
+  sun: "https://images.pexels.com/photos/3429347/pexels-photo-3429347.jpeg?auto=compress&cs=tinysrgb&w=600&h=900&fit=crop",
+  clay: "https://images.pexels.com/photos/11998662/pexels-photo-11998662.jpeg?auto=compress&cs=tinysrgb&w=600&h=900&fit=crop",
+  ink: "https://images.pexels.com/photos/35155219/pexels-photo-35155219.jpeg?auto=compress&cs=tinysrgb&w=600&h=900&fit=crop",
+  pine: "https://images.pexels.com/photos/8325941/pexels-photo-8325941.jpeg?auto=compress&cs=tinysrgb&w=600&h=900&fit=crop",
+  wave: "https://images.pexels.com/photos/37609532/pexels-photo-37609532/free-photo-of-ancient-stone-temple-in-hampi-karnataka-india.jpeg?auto=compress&cs=tinysrgb&w=600&h=900&fit=crop",
+  plum: "https://images.pexels.com/photos/9366096/pexels-photo-9366096.jpeg?auto=compress&cs=tinysrgb&w=600&h=900&fit=crop",
+  sand: "https://images.pexels.com/photos/5717723/pexels-photo-5717723.jpeg?auto=compress&cs=tinysrgb&w=600&h=900&fit=crop",
+  rose: "https://images.pexels.com/photos/1125776/pexels-photo-1125776.jpeg?auto=compress&cs=tinysrgb&w=600&h=900&fit=crop",
+};
+
 export default function BookCard({
   slug,
   title,
@@ -60,16 +81,22 @@ export default function BookCard({
         .map((s) => [s.toLowerCase(), s] as [string, string])
     ).values()
   );
+  const photo = COVER_PHOTO[cover];
   return (
     <div className="card book-card" style={{ height: "100%" }}>
       <div
-        className={`book-cover ${COVER_CLASS[cover] ?? "cover-teal"}`}
+        className={`book-cover ${photo ? "book-cover-photo" : COVER_CLASS[cover] ?? "cover-teal"}`}
       >
+        {photo && (
+          <img className="cover-photo" src={photo} alt="" loading="lazy" />
+        )}
         <span className="cover-class">{classLabel}</span>
         <h3 className="cover-title">{title}</h3>
-        <span className="cover-glyph" aria-hidden="true">
-          {glyph}
-        </span>
+        {!photo && (
+          <span className="cover-glyph" aria-hidden="true">
+            {glyph}
+          </span>
+        )}
       </div>
       <div className="book-info">
         <p className="small muted">

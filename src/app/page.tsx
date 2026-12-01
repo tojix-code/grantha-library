@@ -1,38 +1,7 @@
 import Link from "next/link";
 
-function HeroArt() {
-  return (
-    <svg
-      className="hero-art"
-      width="250"
-      height="190"
-      viewBox="0 0 250 190"
-      fill="none"
-      aria-hidden="true"
-    >
-      {/* open book */}
-      <path d="M125 34 L80 22 V58 L125 70 Z" fill="#fdf8ec" />
-      <path d="M125 34 L170 22 V58 L125 70 Z" fill="#f5d76a" />
-      <line x1="125" y1="34" x2="125" y2="70" stroke="#c7cbb8" strokeWidth="2" />
-      <line x1="90" y1="32" x2="115" y2="38" stroke="#c7cbb8" strokeWidth="2" strokeLinecap="round" />
-      <line x1="90" y1="42" x2="115" y2="48" stroke="#c7cbb8" strokeWidth="2" strokeLinecap="round" />
-      <line x1="135" y1="38" x2="160" y2="32" stroke="#b78400" strokeWidth="2" strokeLinecap="round" />
-      <line x1="135" y1="48" x2="160" y2="42" stroke="#b78400" strokeWidth="2" strokeLinecap="round" />
-      {/* bookmark */}
-      <rect x="152" y="58" width="10" height="28" rx="2" fill="#a83d5a" />
-      {/* stacked books */}
-      <rect x="62" y="96" width="126" height="24" rx="4" fill="#f5d76a" />
-      <rect x="62" y="96" width="14" height="24" rx="4" fill="#b78400" />
-      <rect x="48" y="122" width="140" height="24" rx="4" fill="#6b7f67" />
-      <rect x="48" y="122" width="14" height="24" rx="4" fill="#3e5a3f" />
-      <rect x="34" y="148" width="154" height="24" rx="4" fill="#b78400" />
-      <rect x="34" y="148" width="14" height="24" rx="4" fill="#8a6400" />
-      <line x1="56" y1="160" x2="176" y2="160" stroke="#f5d76a" strokeWidth="2" strokeLinecap="round" opacity="0.8" />
-      {/* shelf */}
-      <line x1="14" y1="180" x2="236" y2="180" stroke="#f5d76a" strokeWidth="3" strokeLinecap="round" opacity="0.7" />
-    </svg>
-  );
-}
+const HERO_PHOTO =
+  "https://images.pexels.com/photos/8500652/pexels-photo-8500652.jpeg?auto=compress&cs=tinysrgb&w=1200&h=800&fit=crop";
 
 function Icon({
   children,
@@ -79,7 +48,11 @@ export default function HomePage() {
             </Link>
           </p>
         </div>
-        <HeroArt />
+        <img
+          className="hero-photo"
+          src={HERO_PHOTO}
+          alt="School children reading books in a library"
+        />
       </div>
 
       <div className="stat-grid">

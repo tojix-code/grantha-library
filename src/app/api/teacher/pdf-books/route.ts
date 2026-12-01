@@ -82,6 +82,7 @@ export async function POST(req: Request) {
       classNum,
       classLabel: `Class ${classNum}`,
       description,
+      cover: "plain",
       status: "PENDING",
       createdById: user.id,
       chapters: {
