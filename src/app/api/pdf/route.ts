@@ -1,11 +1,11 @@
-// Same-origin proxy for the official NCERT chapter PDFs.
-//
-// The browser cannot fetch ncert.nic.in directly (it sends no CORS
-// headers), so pdf.js loads each chapter PDF through this route instead.
-// Only NCERT chapter PDFs are allowed, so this cannot be used as a
-// general-purpose proxy. The PDF bytes stay on NCERT's server — nothing
-// is copied or stored here — and the response is cached by the CDN, so
-// NCERT is only hit the first time a chapter is opened.
+// Same-origin proxy for chapter PDFs that the browser cannot fetch
+// directly (no CORS headers). Only two kinds of PDF are allowed, so this
+// cannot be used as a general-purpose proxy:
+//  - the official NCERT chapter PDFs on ncert.nic.in, and
+//  - PDFs teachers uploaded to this project's own Vercel Blob store.
+// The PDF bytes stay where they are — nothing is copied or stored here —
+// and the response is cached by the CDN, so the source is only hit the
+// first time a chapter is opened.
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const raw = searchParams.get("url");
@@ -26,9 +26,15 @@ export async function GET(request: Request) {
     target.protocol === "https:" &&
     target.hostname === "ncert.nic.in" &&
     /^\/textbook\/pdf\/[a-z]{2,6}\d{2,4}\.pdf$/.test(target.pathname);
-  if (!isNcertPdf) {
+  // Or a PDF in this project's own Vercel Blob store, e.g.
+  // https://<store>.public.blob.vercel-storage.com/<file>.pdf
+  const isBlobPdf =
+    target.protocol === "https:" &&
+    target.hostname.endsWith(".public.blob.vercel-storage.com") &&
+    target.pathname.toLowerCase().endsWith(".pdf");
+  if (!isNcertPdf && !isBlobPdf) {
     return Response.json(
-      { error: "Only NCERT chapter PDFs are allowed" },
+      { error: "Only NCERT chapter PDFs and uploaded PDFs are allowed" },
       { status: 400 }
     );
   }
@@ -48,13 +54,13 @@ export async function GET(request: Request) {
     });
   } catch {
     return Response.json(
-      { error: "Could not reach ncert.nic.in" },
+      { error: "Could not reach the PDF" },
       { status: 502 }
     );
   }
   if (!res.ok || !res.body) {
     return Response.json(
-      { error: `NCERT returned ${res.status}` },
+      { error: `The PDF server returned ${res.status}` },
       { status: 502 }
     );
   }

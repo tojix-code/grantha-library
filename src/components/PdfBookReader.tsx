@@ -88,7 +88,11 @@ export default function PdfBookReader({
   const pageRef = useRef(page);
   pageRef.current = page;
 
-  const proxyUrl = `/api/pdf?url=${encodeURIComponent(pdfUrl)}`;
+  // Same-origin PDF files (in public/ncert-pdfs/) load directly; an
+  // external PDF address still goes through the /api/pdf proxy.
+  const docUrl = pdfUrl.startsWith("/")
+    ? pdfUrl
+    : `/api/pdf?url=${encodeURIComponent(pdfUrl)}`;
 
   // Load the PDF, learn its page size, and render its pages to images.
   useEffect(() => {
@@ -109,7 +113,7 @@ export default function PdfBookReader({
     (async () => {
       let pdf: PDFDocumentProxy;
       try {
-        pdf = await pdfjsLib.getDocument({ url: proxyUrl }).promise;
+        pdf = await pdfjsLib.getDocument({ url: docUrl }).promise;
       } catch {
         if (!cancelled) {
           setError("This PDF could not be opened. Please try again later.");
@@ -271,7 +275,7 @@ export default function PdfBookReader({
     return (
       <div className="card" style={{ textAlign: "center" }}>
         <p>{error}</p>
-        <p className="small muted">The chapter PDF did not load from NCERT.</p>
+        <p className="small muted">The chapter PDF did not load.</p>
       </div>
     );
   }

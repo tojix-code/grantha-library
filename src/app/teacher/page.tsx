@@ -112,6 +112,7 @@ export default async function TeacherDashboardPage() {
 
       <p>
         <Link className="btn small" href="/teacher/add-book">Add a book</Link>{" "}
+        <Link className="btn small" href="/teacher/add-pdf">Upload a PDF</Link>{" "}
         <Link className="btn small" href="/teacher/add-video">Add a video</Link>{" "}
         <Link className="btn small" href="/teacher/add-note">Add a study note</Link>{" "}
         <Link className="btn small" href="/teacher/questions">Question bank</Link>{" "}

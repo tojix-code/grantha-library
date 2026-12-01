@@ -12,13 +12,15 @@
  */
 import { prisma } from "../src/lib/prisma";
 
-// The official NCERT chapter-PDF address. One code per chapter, e.g.
-// hecu101 = Class 8 Science "Curiosity", chapter 1. Verified 1 Dec 2026:
-// the learncbse "Official NCERT PDF" link and NCERT's own textbook
-// viewer both use https://ncert.nic.in/textbook/pdf/<code>.pdf
-// (the older /ncerts/l/ path 404s).
+// Where a chapter PDF lives inside this app. One code per chapter, e.g.
+// hecu101 = Class 8 Science "Curiosity", chapter 1. The files sit in
+// public/ncert-pdfs/ (put there by the "Fetch NCERT PDFs" workflow).
+// They are the official NCERT chapter PDFs from
+// https://ncert.nic.in/textbook/pdf/<code>.pdf — the site cannot fetch
+// that address itself at runtime (Vercel's servers get a 502 from
+// NCERT), so the PDFs are hosted with the app instead.
 function ncertUrl(code: string): string {
-  return `https://ncert.nic.in/textbook/pdf/${code}.pdf`;
+  return `/ncert-pdfs/${code}.pdf`;
 }
 
 type NcertChapter = { index: number; title: string; code: string };
