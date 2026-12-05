@@ -233,6 +233,7 @@ main { padding: 24px 0 48px; }
   font-weight: 500;
   text-align: left;
   cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 .sidebar-link svg { flex-shrink: 0; }
 .sidebar-link:hover { background: var(--teal-light); color: var(--ink); text-decoration: none; }
@@ -268,6 +269,7 @@ main { padding: 24px 0 48px; }
   padding: 18px;
   margin-bottom: 16px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  transition: box-shadow 0.25s ease, transform 0.25s ease, background-color 0.3s ease, border-color 0.3s ease;
 }
 .grid { display: grid; gap: 16px; }
 .grid-2 { grid-template-columns: repeat(2, 1fr); }
@@ -287,8 +289,10 @@ main { padding: 24px 0 48px; }
   font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
 }
-.btn:hover { background: var(--teal-dark); text-decoration: none; }
+.btn:hover { background: var(--teal-dark); text-decoration: none; transform: translateY(-1px); }
+.btn:active { transform: translateY(0); }
 .btn.amber { background: var(--amber); color: var(--on-amber); }
 .btn.amber:hover { background: var(--amber-dark); color: var(--on-amber-hover); }
 .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
@@ -318,6 +322,7 @@ main { padding: 24px 0 48px; }
   font-family: inherit;
   background: var(--input-bg);
   color: var(--ink);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.3s ease;
 }
 .input:focus { outline: 2px solid var(--teal); border-color: var(--teal); }
 .input::placeholder { color: var(--muted); }
@@ -658,4 +663,34 @@ label { display: block; font-weight: 600; margin: 12px 0 4px; }
 @media (max-width: 640px) {
   .flip-page { padding: 24px 20px; }
   .book3d-text { font-size: 1.15rem; line-height: 1.7; }
+}
+
+/* ---- Smooth UI: page fade-in, gentle hovers, smooth theme switch ---- */
+@keyframes pageFadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+main, .container {
+  animation: pageFadeIn 0.35s ease both;
+}
+/* Theme switch fades instead of snapping. */
+body {
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+/* Book cards lift a little on hover. */
+.book-card {
+  transition: box-shadow 0.25s ease, transform 0.25s ease, background-color 0.3s ease, border-color 0.3s ease;
+}
+.book-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+/* Links fade their colour instead of snapping. */
+a { transition: color 0.2s ease; }
+/* Respect users who prefer no motion. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

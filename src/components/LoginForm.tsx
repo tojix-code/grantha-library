@@ -16,19 +16,14 @@ export default function LoginForm({ googleEnabled }: { googleEnabled: boolean })
     e.preventDefault();
     setError("");
     setBusy(true);
-    try {
-      const { error } = await authClient.signIn.email({ email, password });
-      if (error) {
-        setError(error.message ?? "Login failed.");
-        return;
-      }
-      router.replace("/dashboard");
-      router.refresh();
-    } catch {
-      setError("Login could not be completed. Check your connection and try again.");
-    } finally {
-      setBusy(false);
+    const { error } = await authClient.signIn.email({ email, password });
+    setBusy(false);
+    if (error) {
+      setError(error.message ?? "Login failed.");
+      return;
     }
+    router.push("/dashboard");
+    router.refresh();
   }
 
   async function signInWithGoogle() {
@@ -94,7 +89,7 @@ export default function LoginForm({ googleEnabled }: { googleEnabled: boolean })
       <p className="small">
         No account yet? <Link href="/register">Create one</Link>
       </p>
-      <div className="card" style={{ background: "#faf6ef", marginTop: 16 }}>
+      <div className="card demo-box" style={{ marginTop: 16 }}>
         <p className="small" style={{ marginTop: 0 }}>
           <b>Demo accounts</b> — tap to fill in:
         </p>
