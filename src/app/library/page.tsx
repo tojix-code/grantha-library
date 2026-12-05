@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import { getCurrentUser } from "@/lib/auth";
 import BookCard from "@/components/BookCard";
 
 
@@ -12,9 +13,10 @@ type SearchParams = {
 };
 
 const SORTS = [
-  { value: "title", label: "Title A–Z" },
+  { value: "title", label: "Title A-Z" },
   { value: "class", label: "Class" },
   { value: "newest", label: "Newest" },
+  { value: "popular", label: "Most read" },
 ] as const;
 
 export default async function LibraryPage({
@@ -27,7 +29,11 @@ export default async function LibraryPage({
   const subject = sp.subject || "";
   const classNum = sp.classNum ? parseInt(sp.classNum, 10) : NaN;
   const q = (sp.q || "").trim();
-  const sort = sp.sort === "class" || sp.sort === "newest" ? sp.sort : "title";
+  const sort =
+    sp.sort === "class" || sp.sort === "newest" || sp.sort === "popular"
+      ? sp.sort
+      : "title";
+  const user = await getCurrentUser();
 
   // Distinct filter values from the approved books.
   const allApproved = await prisma.book.findMany({
@@ -56,7 +62,12 @@ export default async function LibraryPage({
         : {}),
     },
     include: {
-      _count: { select: { chapters: true, questions: true } },
+      _count: {
+        select: {
+          chapters: true,
+          questions: { where: { status: "APPROVED" } },
+        },
+      },
       chapters: { select: { pdfUrl: true } },
     },
     orderBy:
@@ -64,8 +75,22 @@ export default async function LibraryPage({
         ? [{ classNum: "asc" }, { title: "asc" }]
         : sort === "newest"
           ? { createdAt: "desc" }
+          : sort === "popular"
+            ? [{ progress: { _count: "desc" } }, { title: "asc" }]
           : { title: "asc" },
   });
+  const readingProgress = user && books.length > 0
+    ? await prisma.readingProgress.findMany({
+        where: {
+          userId: user.id,
+          bookId: { in: books.map((book) => book.id) },
+        },
+        select: { bookId: true, chaptersRead: true },
+      })
+    : [];
+  const progressByBook = new Map(
+    readingProgress.map((progress) => [progress.bookId, progress.chaptersRead])
+  );
 
   function href(overrides: Partial<SearchParams>): string {
     const params = new URLSearchParams();
@@ -90,7 +115,7 @@ export default async function LibraryPage({
     <div>
       <h1>Library</h1>
       <p className="muted">
-        {books.length} book{books.length === 1 ? "" : "s"} · Classes 6 to 12 ·
+        {books.length} result{books.length === 1 ? "" : "s"} · Classes 6 to 12 ·
         Kannada, Hindi and English
       </p>
 
@@ -210,6 +235,15 @@ export default async function LibraryPage({
               cover={b.cover}
               chapterCount={b._count.chapters}
               questionCount={b._count.questions}
+              progressPct={
+                progressByBook.has(b.id) && b._count.chapters > 0
+                  ? Math.round(
+                      ((progressByBook.get(b.id)?.length ?? 0) /
+                        b._count.chapters) *
+                        100
+                    )
+                  : undefined
+              }
               isPdf={b.chapters.some((c) => c.pdfUrl)}
             />
           ))}

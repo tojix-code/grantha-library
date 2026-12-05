@@ -5,7 +5,10 @@ import { prisma } from "@/lib/prisma";
 import ReaderChapter from "@/components/ReaderChapter";
 import PdfReaderChapter from "@/components/PdfReaderChapter";
 import ReaderNotes from "@/components/ReaderNotes";
-
+import {
+  getDisplayBookTitle,
+  getDisplayChapterTitle,
+} from "@/components/BookCard";
 
 export default async function ReaderPage({
   params,
@@ -29,6 +32,14 @@ export default async function ReaderPage({
     ? 0
     : Math.min(Math.max(0, requested), Math.max(0, book.chapters.length - 1));
   const chapter = book.chapters[chapterIndex];
+  const displayTitle = getDisplayBookTitle(
+    book.title,
+    book.subject,
+    book.classLabel
+  );
+  const displayChapterTitle = chapter
+    ? getDisplayChapterTitle(chapter.title, chapter.index)
+    : "";
 
   const [progress, notes] = await Promise.all([
     prisma.readingProgress.findUnique({
@@ -54,7 +65,7 @@ export default async function ReaderPage({
   return (
     <div>
       <p>
-        <Link href={`/library/${slug}`}>← Back to {book.title}</Link>
+        <Link href={`/library/${slug}`}>← Back to {displayTitle}</Link>
       </p>
 
       {!chapter ? (
@@ -66,8 +77,8 @@ export default async function ReaderPage({
           {chapter.pdfUrl ? (
             <PdfReaderChapter
               bookSlug={slug}
-              bookTitle={book.title}
-              chapterTitle={chapter.title}
+              bookTitle={displayTitle}
+              chapterTitle={displayChapterTitle}
               chapterLabel={`Chapter ${chapterIndex + 1} of ${book.chapters.length}`}
               pdfUrl={chapter.pdfUrl}
               chapterIndex={chapterIndex}
@@ -78,8 +89,8 @@ export default async function ReaderPage({
           ) : (
             <ReaderChapter
               bookSlug={slug}
-              bookTitle={book.title}
-              chapterTitle={chapter.title}
+              bookTitle={displayTitle}
+              chapterTitle={displayChapterTitle}
               chapterLabel={`Chapter ${chapterIndex + 1} of ${book.chapters.length}`}
               paragraphs={chapter.paragraphs}
               chapterIndex={chapterIndex}
@@ -90,7 +101,7 @@ export default async function ReaderPage({
           )}
 
           <div className="card">
-            <h2>Margin notes — this chapter</h2>
+            <h2>Margin notes for this chapter</h2>
             <ReaderNotes
               bookSlug={slug}
               chapterIndex={chapterIndex}

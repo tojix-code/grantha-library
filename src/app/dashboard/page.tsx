@@ -171,7 +171,7 @@ export default async function DashboardPage() {
         <h2>Leaderboard</h2>
         <p className="muted small">Top students by points.</p>
         {leaderboard.length === 0 ? (
-          <p className="muted">No scores yet — be the first!</p>
+          <p className="muted">No scores yet. Be the first!</p>
         ) : (
           <table className="table">
             <thead>
@@ -197,7 +197,7 @@ export default async function DashboardPage() {
                     {entry.name}
                     {entry.id === user.id ? " (you)" : ""}
                   </td>
-                  <td>{entry.classLabel ?? "—"}</td>
+                  <td>{entry.classLabel ?? "Not set"}</td>
                   <td>{entry.points}</td>
                 </tr>
               ))}
@@ -211,7 +211,7 @@ export default async function DashboardPage() {
                     <td>
                       {user.name} (you)
                     </td>
-                    <td>{user.classLabel ?? "—"}</td>
+                    <td>{user.classLabel ?? "Not set"}</td>
                     <td>{user.points}</td>
                   </tr>
                 </>

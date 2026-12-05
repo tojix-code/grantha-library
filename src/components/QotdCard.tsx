@@ -85,13 +85,13 @@ export default function QotdCard() {
         <div className={result.correct ? "success" : "error"}>
           {result.correct
             ? `Correct! +${result.points} points.`
-            : "Not quite — the correct answer is highlighted above."}{" "}
+            : "Not quite. The correct answer is highlighted above."}{" "}
           {result.explanation}
         </div>
       )}
       {state.answered && !result && (
         <p className="small muted">
-          You already answered today — come back tomorrow for a new question.
+          You already answered today. Come back tomorrow for a new question.
         </p>
       )}
     </div>

@@ -90,7 +90,7 @@ export default async function ResultsPage() {
       </div>
 
       <div className="card">
-        <h2>Leaderboard — top 10</h2>
+        <h2>Leaderboard: top 10</h2>
         {leaderboard.length === 0 ? (
           <p className="muted">No scores yet.</p>
         ) : (
@@ -118,7 +118,7 @@ export default async function ResultsPage() {
                     {entry.name}
                     {entry.id === user.id ? " (you)" : ""}
                   </td>
-                  <td>{entry.classLabel ?? "—"}</td>
+                  <td>{entry.classLabel ?? "Not set"}</td>
                   <td>{entry.points}</td>
                 </tr>
               ))}

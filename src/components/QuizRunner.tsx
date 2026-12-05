@@ -7,6 +7,8 @@ export type QuizQuestion = {
   id: string;
   question: string;
   options: string[];
+  correctIndex: number;
+  explanation: string;
   topic: string;
 };
 
@@ -51,12 +53,14 @@ export default function QuizRunner({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<QuizResult | null>(null);
-  const startedAt = useRef(Date.now());
+  const startedAt = useRef<number | null>(null);
 
   useEffect(() => {
     if (result) return;
+    const startTime = startedAt.current ?? Date.now();
+    startedAt.current = startTime;
     const timer = setInterval(() => {
-      setElapsed(Math.floor((Date.now() - startedAt.current) / 1000));
+      setElapsed(Math.floor((Date.now() - startTime) / 1000));
     }, 1000);
     return () => clearInterval(timer);
   }, [result]);
@@ -88,7 +92,8 @@ export default function QuizRunner({
     setBusy(true);
     setError("");
     try {
-      const seconds = Math.floor((Date.now() - startedAt.current) / 1000);
+      const startTime = startedAt.current ?? Date.now();
+      const seconds = Math.floor((Date.now() - startTime) / 1000);
       const res = await fetch("/api/quiz/submit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -100,6 +105,8 @@ export default function QuizRunner({
         return;
       }
       setResult(data as QuizResult);
+    } catch {
+      setError("Could not submit your quiz. Check your connection and try again.");
     } finally {
       setBusy(false);
     }
@@ -111,7 +118,7 @@ export default function QuizRunner({
     return (
       <div>
         <div className="card">
-          <h2>Your result — {bookTitle}</h2>
+          <h2>Your result: {bookTitle}</h2>
           <div className="stat-grid">
             <div className="stat">
               <b>{pct}%</b>
@@ -182,7 +189,7 @@ export default function QuizRunner({
                   {opt}
                   {oi === item.correctIndex ? " ✓" : ""}
                   {oi === item.chosenIndex && oi !== item.correctIndex
-                    ? " — your answer"
+                    ? " (your answer)"
                     : ""}
                 </div>
               );
@@ -199,6 +206,9 @@ export default function QuizRunner({
 
   const q = questions[index];
   const answeredCount = answers.filter((a) => a !== -1).length;
+  const selectedAnswer = answers[index];
+  const hasAnswered = selectedAnswer !== -1;
+  const correct = selectedAnswer === q.correctIndex;
 
   return (
     <div>
@@ -214,22 +224,37 @@ export default function QuizRunner({
         </div>
         <h2>{q.question}</h2>
         <p className="small muted">{q.topic}</p>
-        {q.options.map((opt, oi) => (
-          <button
-            key={oi}
-            type="button"
-            className={`quiz-option${answers[index] === oi ? " selected" : ""}`}
-            onClick={() =>
-              setAnswers((prev) => {
-                const next = [...prev];
-                next[index] = oi;
-                return next;
-              })
-            }
+        {q.options.map((opt, oi) => {
+          const isCorrectOption = hasAnswered && oi === q.correctIndex;
+          const isSelectedWrong =
+            hasAnswered && oi === selectedAnswer && !correct;
+          return (
+            <button
+              key={oi}
+              type="button"
+              disabled={hasAnswered}
+              className={`quiz-option${selectedAnswer === oi ? " selected" : ""}${isCorrectOption ? " correct" : ""}${isSelectedWrong ? " wrong" : ""}`}
+              onClick={() =>
+                setAnswers((prev) => {
+                  const next = [...prev];
+                  next[index] = oi;
+                  return next;
+                })
+              }
+            >
+              {opt}
+            </button>
+          );
+        })}
+        {hasAnswered && (
+          <div
+            className={`quiz-feedback ${correct ? "quiz-feedback-correct" : "quiz-feedback-wrong"}`}
+            aria-live="polite"
           >
-            {opt}
-          </button>
-        ))}
+            <strong>{correct ? "Correct!" : "Not quite."}</strong>
+            <p>{q.explanation}</p>
+          </div>
+        )}
         {error && <div className="error">{error}</div>}
         <p style={{ marginTop: 16 }}>
           <button
@@ -244,15 +269,16 @@ export default function QuizRunner({
             <button
               className="btn"
               type="button"
+              disabled={!hasAnswered}
               onClick={() => setIndex((i) => Math.min(questions.length - 1, i + 1))}
             >
-              Next →
+              Next question
             </button>
           ) : (
             <button
               className="btn amber"
               type="button"
-              disabled={busy}
+              disabled={busy || !hasAnswered}
               onClick={submit}
             >
               {busy ? "Submitting…" : "Submit quiz"}
@@ -262,7 +288,7 @@ export default function QuizRunner({
         {index === questions.length - 1 && answeredCount < questions.length && (
           <p className="small muted">
             You have {questions.length - answeredCount} unanswered question
-            {questions.length - answeredCount === 1 ? "" : "s"} — you can still
+            {questions.length - answeredCount === 1 ? "" : "s"}. You can still
             submit, or go back to answer them.
           </p>
         )}

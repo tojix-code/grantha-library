@@ -255,7 +255,7 @@ export default function QuestionBank({
                       <div className="small muted">{q.subject ?? ""} {q.classNum ? `· Class ${q.classNum}` : ""} · by {q.author?.name ?? "Unknown"}</div>
                     </td>
                     <td>{q.topic}</td>
-                    <td>{q.book?.title ?? "—"}</td>
+                    <td>{q.book?.title ?? "Not set"}</td>
                     <td>
                       <span className="chip">{q.status}</span>
                     </td>

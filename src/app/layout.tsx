@@ -11,7 +11,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Grantha Library — Digital Library for Government Schools",
+  title: "Grantha Library | Digital Library for Government Schools",
   description:
     "Multilingual e-books, videos and quizzes for Classes 6 to 12, with teacher sharing and admin insights.",
 };
@@ -21,7 +21,13 @@ export default async function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   const user = await getCurrentUser();
   const me = user
-    ? { id: user.id, name: user.name, role: user.role, points: user.points }
+    ? {
+        id: user.id,
+        name: user.name,
+        role: user.role,
+        points: user.points,
+        currentStreak: user.currentStreak,
+      }
     : null;
   return (
     <html lang="en">
@@ -43,7 +49,7 @@ export default async function RootLayout({
               )}
             </nav>
             <p>
-              Grantha Library — Digital Library and Knowledge Sharing
+              Grantha Library | Digital Library and Knowledge Sharing
               Platform for Government Schools
             </p>
             <p>

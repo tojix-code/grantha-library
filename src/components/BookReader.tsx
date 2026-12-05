@@ -174,11 +174,17 @@ export default function BookReader({
   const [page, setPage] = useState(0);
   const [portrait, setPortrait] = useState(true);
   const pageRef = useRef(page);
-  pageRef.current = page;
 
   const paragraphsKey = paragraphs.join("\n");
   const paragraphsRef = useRef(paragraphs);
-  paragraphsRef.current = paragraphs;
+
+  useEffect(() => {
+    pageRef.current = page;
+  }, [page]);
+
+  useEffect(() => {
+    paragraphsRef.current = paragraphs;
+  }, [paragraphs]);
 
   const paginate = useCallback(() => {
     const host = hostRef.current;
@@ -294,7 +300,7 @@ export default function BookReader({
     ? "End of chapter"
     : portrait
       ? `Page ${page + 1} of ${total}`
-      : `Pages ${page + 1}–${Math.min(page + 2, total)} of ${total}`;
+      : `Pages ${page + 1}-${Math.min(page + 2, total)} of ${total}`;
   const progress = portrait
     ? ((page + 1) / total) * 100
     : (Math.min(page + 2, total) / total) * 100;

@@ -18,7 +18,7 @@ export default async function StreakBadges({ userId }: { userId: string }) {
       <h3 style={{ marginTop: 14 }}>Badges</h3>
       {badges.length === 0 ? (
         <p className="small muted">
-          No badges yet — read your first chapter or finish a quiz to earn one.
+          No badges yet. Read your first chapter or finish a quiz to earn one.
         </p>
       ) : (
         <div>

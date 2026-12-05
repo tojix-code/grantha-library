@@ -19,6 +19,7 @@ export default function MarkReadButton({
 
   async function markRead() {
     if (busy || done) return;
+    setDone(true);
     setBusy(true);
     setMessage("");
     try {
@@ -29,12 +30,15 @@ export default function MarkReadButton({
       });
       const data = await res.json();
       if (!res.ok) {
+        setDone(false);
         setMessage(data.error ?? "Could not save. Please try again.");
         return;
       }
-      setDone(true);
-      setMessage("Saved — this chapter is marked as read.");
+      setMessage("Saved. This chapter is marked as read.");
       router.refresh();
+    } catch {
+      setDone(false);
+      setMessage("Could not save this chapter. Check your connection and try again.");
     } finally {
       setBusy(false);
     }
@@ -45,6 +49,7 @@ export default function MarkReadButton({
       <button
         className="btn amber"
         type="button"
+        aria-pressed={done}
         disabled={busy || done}
         onClick={markRead}
       >

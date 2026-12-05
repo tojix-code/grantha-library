@@ -49,6 +49,7 @@ export default function ExamRunner({
 }) {
   const totalSeconds = Math.max(1, timeLimitMin) * 60;
   const [current, setCurrent] = useState(0);
+  const [visited, setVisited] = useState<Set<number>>(() => new Set([0]));
   const [answers, setAnswers] = useState<(number | null)[]>(
     () => questions.map(() => null)
   );
@@ -60,7 +61,10 @@ export default function ExamRunner({
   const submittedRef = useRef(false);
   const remainingRef = useRef(totalSeconds);
   const answersRef = useRef(answers);
-  answersRef.current = answers;
+
+  useEffect(() => {
+    answersRef.current = answers;
+  }, [answers]);
 
   const submit = useCallback(
     async (finalAnswers: (number | null)[], secondsUsed: number) => {
@@ -116,6 +120,11 @@ export default function ExamRunner({
     );
   }
 
+  function goToQuestion(questionIndex: number) {
+    setCurrent(questionIndex);
+    setVisited((previous) => new Set(previous).add(questionIndex));
+  }
+
   function handleSubmitClick() {
     const unanswered = answers.filter((a) => a === null).length;
     if (unanswered > 0) {
@@ -131,7 +140,7 @@ export default function ExamRunner({
     return (
       <div>
         <div className="card">
-          <h2>Your result — {title}</h2>
+          <h2>Your result: {title}</h2>
           <div className="stat-grid">
             <div className="stat">
               <b>{pct}%</b>
@@ -198,9 +207,9 @@ export default function ExamRunner({
                 <div key={oi} className={cls}>
                   {opt}
                   {oi === item.chosenIndex && oi !== item.correctIndex
-                    ? " — your answer"
+                    ? " (your answer)"
                     : ""}
-                  {oi === item.correctIndex ? " — correct answer" : ""}
+                  {oi === item.correctIndex ? " (correct answer)" : ""}
                 </div>
               );
             })}
@@ -275,16 +284,14 @@ export default function ExamRunner({
           <button
             className="btn ghost small"
             disabled={current === 0}
-            onClick={() => setCurrent((c) => Math.max(0, c - 1))}
+            onClick={() => goToQuestion(Math.max(0, current - 1))}
           >
             Previous
           </button>
           {current < questions.length - 1 ? (
             <button
               className="btn small"
-              onClick={() =>
-                setCurrent((c) => Math.min(questions.length - 1, c + 1))
-              }
+              onClick={() => goToQuestion(Math.min(questions.length - 1, current + 1))}
             >
               Next
             </button>
@@ -306,31 +313,21 @@ export default function ExamRunner({
           {questions.map((item, i) => (
             <button
               key={item.id}
-              onClick={() => setCurrent(i)}
-              className="btn small"
-              style={{
-                background:
-                  i === current
-                    ? "#1e3a2e"
-                    : answers[i] !== null
-                      ? "#b78400"
-                      : "#e5e7eb",
-                color:
-                  i === current
-                    ? "#fff"
-                    : answers[i] !== null
-                      ? "#1f2937"
-                      : "#111827",
-                minWidth: 40,
-                padding: "6px 10px",
-              }}
+              type="button"
+              onClick={() => goToQuestion(i)}
+              className={`btn small exam-question-number${i === current ? " current" : ""}${answers[i] !== null ? " answered" : visited.has(i) ? " skipped" : ""}`}
+              aria-current={i === current ? "step" : undefined}
+              aria-label={`Question ${i + 1}, ${answers[i] !== null ? "answered" : visited.has(i) ? "visited and unanswered" : "not visited"}`}
             >
               {i + 1}
             </button>
           ))}
         </div>
         <p className="small muted" style={{ marginTop: 10 }}>
-          Amber numbers are answered. Tap any number to jump to that question.
+          <span className="exam-legend"><i className="current" /> Current</span>
+          <span className="exam-legend"><i className="answered" /> Answered</span>
+          <span className="exam-legend"><i className="skipped" /> Visited, unanswered</span>
+          <span className="exam-legend"><i className="not-visited" /> Not visited</span>
         </p>
       </div>
 

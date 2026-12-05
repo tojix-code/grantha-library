@@ -274,7 +274,7 @@ export default async function AdminPage() {
                   <td>
                     <RoleSelect userId={u.id} currentRole={u.role} disabled={u.id === user.id} />
                   </td>
-                  <td>{u.classLabel ?? "—"}</td>
+                  <td>{u.classLabel ?? "Not set"}</td>
                   <td>{u.points}</td>
                   <td>{u.createdAt.toLocaleDateString("en-IN")}</td>
                 </tr>
@@ -328,7 +328,7 @@ export default async function AdminPage() {
             <span>Quiz attempts</span>
           </div>
           <div className="stat">
-            <b>{avgPercent === null ? "—" : `${avgPercent}%`}</b>
+            <b>{avgPercent === null ? "Not available" : `${avgPercent}%`}</b>
             <span>Average quiz score</span>
           </div>
         </div>
@@ -340,7 +340,7 @@ export default async function AdminPage() {
           <ol>
             {readingByBook.map((r) => (
               <li key={r.bookId}>
-                {topBookById.get(r.bookId)?.title ?? "Unknown book"} — {r._count._all} reader{r._count._all === 1 ? "" : "s"}
+                {topBookById.get(r.bookId)?.title ?? "Unknown book"}: {r._count._all} reader{r._count._all === 1 ? "" : "s"}
               </li>
             ))}
           </ol>
