@@ -590,7 +590,13 @@ label { display: block; font-weight: 600; margin: 12px 0 4px; }
   box-sizing: border-box;
   padding: 30px 28px;
   overflow: hidden;
+  /* The paper page is cream, so its text must be dark even in the dark
+     theme (otherwise headings and links inherit white and vanish). */
+  color: #1f2937;
 }
+/* Inside a paper page, muted text and ghost buttons stay dark too. */
+.flip-page .muted { color: #4b5563; }
+.flip-page .btn.ghost { color: #1f2937; border-color: #9ca3af; }
 .flip-page-end {
   display: flex;
   flex-direction: column;
