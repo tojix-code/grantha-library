@@ -40,7 +40,7 @@ export default function NoteForm() {
       <label htmlFor="title">Note title</label>
       <input id="title" className="input" value={title} onChange={(e) => setTitle(e.target.value)} required />
       <label htmlFor="body">Note</label>
-      <textarea id="body" className="input" rows={12} value={body} onChange={(e) => setBody(e.target.value)} required placeholder="Write the study note here — key points, definitions, examples." />
+      <textarea id="body" className="input" rows={12} value={body} onChange={(e) => setBody(e.target.value)} required placeholder="Write the study note here: key points, definitions, examples." />
       <label htmlFor="subject">Subject</label>
       <input id="subject" className="input" value={subject} onChange={(e) => setSubject(e.target.value)} required placeholder="e.g. Science" />
       <label htmlFor="classNum">Class</label>

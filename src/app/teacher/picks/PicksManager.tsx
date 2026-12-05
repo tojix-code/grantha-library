@@ -90,7 +90,7 @@ export default function PicksManager({
                       {p.book.language} · Class {p.book.classNum}
                     </div>
                   </td>
-                  <td>{p.note ?? "—"}</td>
+                  <td>{p.note ?? "Not set"}</td>
                   <td>
                     <button className="btn small danger" type="button" onClick={() => removePick(p.id)}>
                       Remove

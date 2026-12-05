@@ -13,9 +13,12 @@ export default function WatchedButton({
   const router = useRouter();
   const [watched, setWatched] = useState(initialWatched);
   const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
 
   async function markWatched() {
     if (busy || watched) return;
+    setWatched(true);
+    setMessage("");
     setBusy(true);
     try {
       const res = await fetch("/api/videos/watched", {
@@ -23,23 +26,37 @@ export default function WatchedButton({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ videoId }),
       });
-      if (res.ok) {
-        setWatched(true);
-        router.refresh();
+      const data: { error?: unknown } = await res.json();
+      if (!res.ok) {
+        setWatched(false);
+        setMessage(
+          typeof data.error === "string"
+            ? data.error
+            : "Could not save this video. Please try again."
+        );
+        return;
       }
+      router.refresh();
+    } catch {
+      setWatched(false);
+      setMessage("Could not save this video. Check your connection and try again.");
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <button
-      className="btn small ghost"
-      type="button"
-      disabled={busy || watched}
-      onClick={markWatched}
-    >
-      {watched ? "✓ Watched" : "Mark as watched"}
-    </button>
+    <>
+      <button
+        className="btn small ghost"
+        type="button"
+        aria-pressed={watched}
+        disabled={busy || watched}
+        onClick={markWatched}
+      >
+        {watched ? "✓ Watched" : "Mark as watched"}
+      </button>
+      {message && <span className="error small" role="alert">{message}</span>}
+    </>
   );
 }

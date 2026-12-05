@@ -23,10 +23,10 @@ function Icon({
 }
 
 export default async function HomePage() {
-  let bookCount = 16;
-  let questionCount = 83;
-  let videoCount = 8;
-  let languageCount = 3;
+  let bookCount: number | null = null;
+  let questionCount: number | null = null;
+  let videoCount: number | null = null;
+  let languageCount: number | null = null;
   let featuredBooks: Array<{
     id: string;
     slug: string;
@@ -79,7 +79,7 @@ export default async function HomePage() {
           </p>
           <p>
             E-books, educational videos and quizzes in Kannada, Hindi and
-            English — for Classes 6 to 12. Teachers share their own material
+            English for Classes 6 to 12. Teachers share their own material
             across schools, and admins see what is being read.
           </p>
           <p>
@@ -99,6 +99,10 @@ export default async function HomePage() {
           className="hero-photo"
           src={HERO_PHOTO}
           alt="School children reading books in a library"
+          width={1200}
+          height={800}
+          fetchPriority="high"
+          decoding="async"
         />
       </div>
 
@@ -108,15 +112,15 @@ export default async function HomePage() {
             <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
             <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
           </Icon>
-          <b>{bookCount}</b>
-          <span>books · Classes 6–12</span>
+          <b>{bookCount ?? "Unavailable"}</b>
+          <span>books · Classes 6-12</span>
         </div>
         <div className="stat">
           <Icon label="Quiz questions">
             <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
             <polyline points="22 4 12 14.01 9 11.01" />
           </Icon>
-          <b>{questionCount}</b>
+          <b>{questionCount ?? "Unavailable"}</b>
           <span>quiz questions</span>
         </div>
         <div className="stat">
@@ -124,7 +128,7 @@ export default async function HomePage() {
             <polygon points="23 7 16 12 23 17 23 7" />
             <rect x="1" y="5" width="15" height="14" rx="2" />
           </Icon>
-          <b>{videoCount}</b>
+          <b>{videoCount ?? "Unavailable"}</b>
           <span>video lessons</span>
         </div>
         <div className="stat">
@@ -133,7 +137,7 @@ export default async function HomePage() {
             <line x1="2" y1="12" x2="22" y2="12" />
             <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
           </Icon>
-          <b>{languageCount}</b>
+          <b>{languageCount ?? "Unavailable"}</b>
           <span>languages</span>
         </div>
       </div>
@@ -223,7 +227,7 @@ export default async function HomePage() {
           </span>
           <h2>Exam Prep</h2>
           <p>
-            Timed practice sets by subject and class — mock-test style, with
+            Timed practice sets by subject and class in mock-test style, with
             per-question review after you finish.
           </p>
         </div>

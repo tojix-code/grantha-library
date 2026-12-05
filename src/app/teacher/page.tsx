@@ -219,7 +219,7 @@ export default async function TeacherDashboardPage() {
               {picks.map((p) => (
                 <li key={p.id}>
                   <Link href={`/library/${p.book.slug}`}>{p.book.title}</Link>
-                  {p.note ? <span className="small muted"> — {p.note}</span> : null}
+                  {p.note ? <span className="small muted">: {p.note}</span> : null}
                 </li>
               ))}
             </ul>

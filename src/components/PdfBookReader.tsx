@@ -380,7 +380,7 @@ export default function PdfBookReader({
     ? "End of chapter"
     : portrait
       ? `Page ${page + 1} of ${total}`
-      : `Pages ${page + 1}–${Math.min(page + 2, total)} of ${total}`;
+      : `Pages ${page + 1}-${Math.min(page + 2, total)} of ${total}`;
   const progress = portrait
     ? ((page + 1) / total) * 100
     : (Math.min(page + 2, total) / total) * 100;

@@ -47,6 +47,10 @@ cp .env.example .env
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
+For password-reset emails, set `RESEND_API_KEY` and `RESEND_FROM_EMAIL` to a
+Resend API key and a verified sender address. Configure these in Vercel
+Project Settings → Environment Variables for deployed environments.
+
 **Never commit `.env` to GitHub and never paste its values in chat.**
 `.env` is gitignored. On Vercel, set the same variables in
 Project Settings → Environment Variables instead of uploading a file.

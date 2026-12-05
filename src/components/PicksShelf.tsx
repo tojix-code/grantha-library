@@ -35,7 +35,7 @@ export default async function PicksShelf() {
             cover={p.book.cover}
             chapterCount={p.book._count.chapters}
             questionCount={p.book._count.questions}
-            note={p.note ? `${p.note} — ${p.teacher.name}` : undefined}
+            note={p.note ? `${p.note} · ${p.teacher.name}` : undefined}
           />
         ))}
       </div>

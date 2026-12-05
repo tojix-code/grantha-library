@@ -16,27 +16,7 @@ export type BookCardProps = {
   isPdf?: boolean; // true when the book's chapters are real PDF files
 };
 
-const COVER_CLASS: Record<string, string> = {
-  teal: "cover-teal",
-  amber: "cover-amber",
-  river: "cover-river",
-  leaf: "cover-leaf",
-  grid: "cover-grid",
-  flag: "cover-flag",
-  stone: "cover-stone",
-  drop: "cover-drop",
-  sun: "cover-sun",
-  clay: "cover-clay",
-  ink: "cover-ink",
-  pine: "cover-pine",
-  wave: "cover-wave",
-  plum: "cover-plum",
-  sand: "cover-sand",
-  rose: "cover-rose",
-};
-
-// Real photographs (Pexels) for the 16 seeded books, one per cover key.
-// A cover key with no photo here falls back to the plain colour tile.
+// Real photographs (Pexels) for seeded covers and subject-based fallbacks.
 const COVER_PHOTO: Record<string, string> = {
   teal: "https://images.pexels.com/photos/18955749/pexels-photo-18955749.jpeg?auto=compress&cs=tinysrgb&w=600&h=900&fit=crop",
   river: "https://images.pexels.com/photos/36123978/pexels-photo-36123978.jpeg?auto=compress&cs=tinysrgb&w=600&h=900&fit=crop",
@@ -56,6 +36,41 @@ const COVER_PHOTO: Record<string, string> = {
   rose: "https://images.pexels.com/photos/1125776/pexels-photo-1125776.jpeg?auto=compress&cs=tinysrgb&w=600&h=900&fit=crop",
 };
 
+const SUBJECT_COVER: Record<string, string> = {
+  science: "leaf",
+  mathematics: "grid",
+  maths: "grid",
+  english: "river",
+  kannada: "wave",
+  hindi: "rose",
+  history: "stone",
+  geography: "wave",
+  "social science": "stone",
+  "environmental science": "leaf",
+};
+
+export function getBookCoverPhoto(cover: string, subject: string): string {
+  const subjectCover = SUBJECT_COVER[subject.toLowerCase()];
+  return COVER_PHOTO[cover] ?? COVER_PHOTO[subjectCover ?? ""] ?? COVER_PHOTO.teal;
+}
+
+export function getDisplayBookTitle(
+  title: string,
+  subject: string,
+  classLabel: string
+): string {
+  if (/^[a-z]{2,}\d+[a-z0-9]*$/i.test(title.trim())) {
+    return `${subject} ${classLabel} Reader`;
+  }
+  return title;
+}
+
+export function getDisplayChapterTitle(title: string, index: number): string {
+  return /^[a-z]{2,}\d+[a-z0-9]*$/i.test(title.trim())
+    ? `Chapter ${index + 1}`
+    : title;
+}
+
 export default function BookCard({
   slug,
   title,
@@ -63,7 +78,6 @@ export default function BookCard({
   language,
   subject,
   classLabel,
-  glyph,
   cover,
   chapterCount,
   questionCount,
@@ -81,22 +95,22 @@ export default function BookCard({
         .map((s) => [s.toLowerCase(), s] as [string, string])
     ).values()
   );
-  const photo = COVER_PHOTO[cover];
+  const photo = getBookCoverPhoto(cover, subject);
+  const displayTitle = getDisplayBookTitle(title, subject, classLabel);
   return (
     <div className="card book-card" style={{ height: "100%" }}>
-      <div
-        className={`book-cover ${photo ? "book-cover-photo" : COVER_CLASS[cover] ?? "cover-teal"}`}
-      >
-        {photo && (
-          <img className="cover-photo" src={photo} alt="" loading="lazy" />
-        )}
+      <div className="book-cover book-cover-photo">
+        <img
+          className="cover-photo"
+          src={photo}
+          alt=""
+          width={128}
+          height={192}
+          loading="lazy"
+          decoding="async"
+        />
         <span className="cover-class">{classLabel}</span>
-        <h3 className="cover-title">{title}</h3>
-        {!photo && (
-          <span className="cover-glyph" aria-hidden="true">
-            {glyph}
-          </span>
-        )}
+        <h3 className="cover-title">{displayTitle}</h3>
       </div>
       <div className="book-info">
         <p className="small muted">
