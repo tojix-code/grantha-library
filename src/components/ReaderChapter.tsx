@@ -33,12 +33,15 @@ export default function ReaderChapter({
   const touchedRef = useRef(false);
 
   useEffect(() => {
-    if (touchedRef.current) return;
-    try {
-      setBook3d(window.localStorage.getItem(STORAGE_KEY) === "1");
-    } catch {
-      // storage unavailable — stay in the normal view
-    }
+    const frame = window.requestAnimationFrame(() => {
+      if (touchedRef.current) return;
+      try {
+        setBook3d(window.localStorage.getItem(STORAGE_KEY) === "1");
+      } catch {
+        // storage unavailable — stay in the normal view
+      }
+    });
+    return () => window.cancelAnimationFrame(frame);
   }, []);
 
   function toggleBook3d() {
@@ -86,14 +89,14 @@ export default function ReaderChapter({
         End of chapter
       </h2>
       <p className="muted">You finished {chapterTitle}.</p>
-      <p>
+      <div className="end-card-actions">
         <MarkReadButton
           bookSlug={bookSlug}
           chapterIndex={chapterIndex}
           alreadyRead={alreadyRead}
         />
-      </p>
-      <p>{navLinks}</p>
+      </div>
+      <div className="end-card-actions">{navLinks}</div>
     </>
   );
 
@@ -126,13 +129,13 @@ export default function ReaderChapter({
           {paragraphs.map((para, i) => (
             <p key={i}>{para}</p>
           ))}
-          <p style={{ marginTop: 16 }}>
+          <div className="end-card-actions" style={{ justifyContent: "flex-start" }}>
             <MarkReadButton
               bookSlug={bookSlug}
               chapterIndex={chapterIndex}
               alreadyRead={alreadyRead}
             />
-          </p>
+          </div>
           <p style={{ marginTop: 16 }}>{navLinks}</p>
         </>
       )}

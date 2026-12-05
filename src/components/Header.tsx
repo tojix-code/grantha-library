@@ -1,4 +1,3 @@
-import { getCurrentUser } from "@/lib/auth";
 import HeaderClient, { type HeaderMe } from "./HeaderClient";
 
 // Server-rendered header: the signed-in state comes from the session cookie

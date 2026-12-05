@@ -22,21 +22,26 @@ export default function RegisterPage() {
     e.preventDefault();
     setError("");
     setBusy(true);
-    const { error } = await authClient.signUp.email({
-      name,
-      email,
-      password,
-      role,
-      classLabel: role === "STUDENT" ? classLabel : "",
-      school,
-    });
-    setBusy(false);
-    if (error) {
-      setError(error.message ?? "Could not create the account.");
-      return;
+    try {
+      const { error } = await authClient.signUp.email({
+        name,
+        email,
+        password,
+        role,
+        classLabel: role === "STUDENT" ? classLabel : "",
+        school,
+      });
+      if (error) {
+        setError(error.message ?? "Could not create the account.");
+        return;
+      }
+      router.replace("/dashboard");
+      router.refresh();
+    } catch {
+      setError("Account creation could not be completed. Check your connection and try again.");
+    } finally {
+      setBusy(false);
     }
-    router.push("/dashboard");
-    router.refresh();
   }
 
   return (

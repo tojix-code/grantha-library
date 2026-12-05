@@ -16,14 +16,19 @@ export default function LoginForm({ googleEnabled }: { googleEnabled: boolean })
     e.preventDefault();
     setError("");
     setBusy(true);
-    const { error } = await authClient.signIn.email({ email, password });
-    setBusy(false);
-    if (error) {
-      setError(error.message ?? "Login failed.");
-      return;
+    try {
+      const { error } = await authClient.signIn.email({ email, password });
+      if (error) {
+        setError(error.message ?? "Login failed.");
+        return;
+      }
+      router.replace("/dashboard");
+      router.refresh();
+    } catch {
+      setError("Login could not be completed. Check your connection and try again.");
+    } finally {
+      setBusy(false);
     }
-    router.push("/dashboard");
-    router.refresh();
   }
 
   async function signInWithGoogle() {

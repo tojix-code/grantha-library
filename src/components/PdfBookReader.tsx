@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { PageFlip } from "page-flip";
 import * as pdfjsLib from "pdfjs-dist";
@@ -17,7 +17,25 @@ pdfjsLib.GlobalWorkerOptions.workerSrc =
 const PAGE_W = 480;
 const MIN_W = 200;
 const MAX_W = 480;
-const RENDER_SCALE = 2; // canvas pixels per design pixel, for crisp text
+const RENDER_SCALE = 1.5; // Render above display resolution without oversized canvases.
+
+const PdfFlipPage = memo(function PdfFlipPage({
+  index,
+  image,
+}: {
+  index: number;
+  image: string | null;
+}) {
+  return (
+    <div className="flip-page flip-page-pdf" data-density="soft">
+      {image ? (
+        <img src={image} alt={`Page ${index + 1}`} draggable={false} />
+      ) : (
+        <div className="flip-page-loading">Loading page {index + 1}…</div>
+      )}
+    </div>
+  );
+});
 
 type Geometry = { portrait: boolean; pageWidth: number; pageHeight: number };
 
@@ -77,6 +95,9 @@ export default function PdfBookReader({
   const geometryRef = useRef<Geometry | null>(null);
   const startPageRef = useRef(0);
   const renderedRef = useRef<boolean[]>([]);
+  const imageUrlsRef = useRef(new Set<string>());
+  const isFlipBusyRef = useRef(false);
+  const resumeBackgroundRenderRef = useRef<(() => void) | null>(null);
   const [numPages, setNumPages] = useState(0);
   const [pageHeight, setPageHeight] = useState(600);
   const [images, setImages] = useState<(string | null)[]>([]);
@@ -85,8 +106,6 @@ export default function PdfBookReader({
   const [error, setError] = useState("");
   const [page, setPage] = useState(0);
   const [portrait, setPortrait] = useState(true);
-  const pageRef = useRef(page);
-  pageRef.current = page;
 
   // Same-origin PDF files (in public/ncert-pdfs/) load directly; an
   // external PDF address still goes through the /api/pdf proxy.
@@ -97,11 +116,7 @@ export default function PdfBookReader({
   // Load the PDF, learn its page size, and render its pages to images.
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
-    setError("");
-    setReady(false);
-    setNumPages(0);
-    setImages([]);
+    const imageUrls = imageUrlsRef.current;
     renderedRef.current = [];
     try {
       const saved = window.localStorage.getItem(resumeKey);
@@ -142,19 +157,25 @@ export default function PdfBookReader({
       const renderPage = async (i: number) => {
         if (cancelled || renderedRef.current[i]) return;
         renderedRef.current[i] = true;
+        let canvas: HTMLCanvasElement | null = null;
         try {
           const pg = await pdf.getPage(i + 1);
           const base = pg.getViewport({ scale: 1 });
           const scale = (PAGE_W * RENDER_SCALE) / base.width;
           const viewport = pg.getViewport({ scale });
-          const canvas = document.createElement("canvas");
+          canvas = document.createElement("canvas");
           canvas.width = Math.round(viewport.width);
           canvas.height = Math.round(viewport.height);
           const ctx = canvas.getContext("2d");
           if (!ctx) return;
           await pg.render({ canvasContext: ctx, viewport }).promise;
-          const url = canvas.toDataURL("image/jpeg", 0.85);
-          if (cancelled) return;
+          const renderedCanvas = canvas;
+          const blob = await new Promise<Blob | null>((resolve) =>
+            renderedCanvas.toBlob(resolve, "image/jpeg", 0.85)
+          );
+          if (!blob || cancelled) return;
+          const url = URL.createObjectURL(blob);
+          imageUrls.add(url);
           setImages((prev) => {
             const next = [...prev];
             next[i] = url;
@@ -162,6 +183,11 @@ export default function PdfBookReader({
           });
         } catch {
           // one bad page stays blank; the rest still render
+        } finally {
+          if (canvas) {
+            canvas.width = 0;
+            canvas.height = 0;
+          }
         }
       };
 
@@ -169,15 +195,33 @@ export default function PdfBookReader({
       if (n > 1) await renderPage(1);
       if (!cancelled) setReady(true);
       for (let i = 2; i < n; i++) {
+        if (cancelled) break;
+        if (isFlipBusyRef.current) {
+          await new Promise<void>((resolve) => {
+            resumeBackgroundRenderRef.current = resolve;
+          });
+        }
+        if (cancelled) break;
         await renderPage(i);
         if (cancelled) break;
+        if ("requestIdleCallback" in window) {
+          await new Promise<void>((resolve) => {
+            window.requestIdleCallback(() => resolve(), { timeout: 1000 });
+          });
+        } else {
+          await new Promise<void>((resolve) => window.setTimeout(resolve, 32));
+        }
       }
     })();
 
     return () => {
       cancelled = true;
+      resumeBackgroundRenderRef.current?.();
+      resumeBackgroundRenderRef.current = null;
       pdfRef.current?.destroy();
       pdfRef.current = null;
+      for (const url of imageUrls) URL.revokeObjectURL(url);
+      imageUrls.clear();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pdfUrl]);
@@ -200,7 +244,7 @@ export default function PdfBookReader({
       minHeight: 280,
       maxHeight: pageHeight,
       drawShadow: true,
-      flippingTime: 700,
+      flippingTime: 500,
       usePortrait: true,
       autoSize: true,
       maxShadowOpacity: 1,
@@ -214,6 +258,18 @@ export default function PdfBookReader({
       startPage: Math.min(startPageRef.current, items.length - 1),
     });
     startPageRef.current = 0;
+    pf.on("changeState", (e) => {
+      const state = e.data;
+      isFlipBusyRef.current =
+        state === "flipping" ||
+        state === "user_fold" ||
+        state === "fold_corner";
+
+      if (!isFlipBusyRef.current) {
+        resumeBackgroundRenderRef.current?.();
+        resumeBackgroundRenderRef.current = null;
+      }
+    });
     pf.on("flip", (e) => {
       if (typeof e.data === "number") {
         setPage(e.data);
@@ -290,19 +346,7 @@ export default function PdfBookReader({
           style={{ visibility: ready ? "visible" : "hidden" }}
         >
           {Array.from({ length: numPages }, (_, i) => (
-            <div key={i} className="flip-page flip-page-pdf" data-density="soft">
-              {images[i] ? (
-                <img
-                  src={images[i] as string}
-                  alt={`Page ${i + 1}`}
-                  draggable={false}
-                />
-              ) : (
-                <div className="flip-page-loading">
-                  Loading page {i + 1}…
-                </div>
-              )}
-            </div>
+            <PdfFlipPage key={i} index={i} image={images[i] ?? null} />
           ))}
           <div key="end" className="flip-page flip-page-end" data-density="hard">
             {endCard}
