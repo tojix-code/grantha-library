@@ -44,25 +44,6 @@ const PdfFlipPage = memo(function PdfFlipPage({
   );
 });
 
-type Geometry = { portrait: boolean; pageWidth: number; pageHeight: number };
-
-/** Mirror of StPageFlip's stretch-mode size math. */
-function computeGeometry(blockWidth: number, ratio: number): Geometry {
-  const portrait = blockWidth < MIN_W * 2;
-  let pageWidth = portrait ? blockWidth : blockWidth / 2;
-  if (pageWidth > MAX_W) pageWidth = MAX_W;
-  const pageHeight = pageWidth / ratio;
-  return { portrait, pageWidth, pageHeight };
-}
-
-function sameGeometry(a: Geometry, b: Geometry): boolean {
-  return (
-    a.portrait === b.portrait &&
-    Math.abs(a.pageWidth - b.pageWidth) < 2 &&
-    Math.abs(a.pageHeight - b.pageHeight) < 2
-  );
-}
-
 /**
  * Hand the book's page divs back to React before it reconciles them.
  * (Same teardown as the text reader: the flip book moves the page divs
@@ -99,7 +80,6 @@ export default function PdfBookReader({
   const pfRef = useRef<PageFlip | null>(null);
   const pdfRef = useRef<PDFDocumentProxy | null>(null);
   const ratioRef = useRef(0.75);
-  const geometryRef = useRef<Geometry | null>(null);
   const startPageRef = useRef(0);
   const renderedRef = useRef<boolean[]>([]);
   const renderPromisesRef = useRef(new Map<number, Promise<boolean>>());
@@ -310,6 +290,9 @@ export default function PdfBookReader({
         resumeBackgroundRenderRef.current = null;
       }
     });
+    pf.on("changeOrientation", (e) => {
+      setPortrait(e.data === "portrait");
+    });
     pf.on("flip", (e) => {
       if (typeof e.data === "number") {
         setPage(e.data);
@@ -323,9 +306,7 @@ export default function PdfBookReader({
     });
     pf.loadFromHTML(items);
     pfRef.current = pf;
-    const g = computeGeometry(host.clientWidth, ratioRef.current);
-    geometryRef.current = g;
-    setPortrait(g.portrait);
+    setPortrait(pf.getOrientation() === "portrait");
     return () => {
       pfRef.current = null;
       teardown(pf);
@@ -335,8 +316,9 @@ export default function PdfBookReader({
   const prepareNextPages = useCallback(
     async (flip: PageFlip): Promise<boolean> => {
       const currentPage = flip.getCurrentPageIndex();
-      const nextStart = currentPage + (portrait ? 1 : 2);
-      const indexes = [nextStart, portrait ? -1 : nextStart + 1].filter(
+      const isPortrait = flip.getOrientation() === "portrait";
+      const nextStart = currentPage + (isPortrait ? 1 : 2);
+      const indexes = [nextStart, isPortrait ? -1 : nextStart + 1].filter(
         (index) => index >= 0 && index < numPages
       );
       const renderPage = renderPageRef.current;
@@ -346,7 +328,7 @@ export default function PdfBookReader({
       );
       return prepared.every(Boolean);
     },
-    [numPages, portrait]
+    [numPages]
   );
 
   const flipNext = useCallback(async () => {
@@ -354,7 +336,8 @@ export default function PdfBookReader({
     if (!flip || turningNextRef.current) return;
     turningNextRef.current = true;
     const currentPage = flip.getCurrentPageIndex();
-    const nextStart = currentPage + (portrait ? 1 : 2);
+    const isPortrait = flip.getOrientation() === "portrait";
+    const nextStart = currentPage + (isPortrait ? 1 : 2);
     const needsRender =
       nextStart < numPages && !renderedRef.current[nextStart];
     if (needsRender) setPreparingNext(true);
@@ -379,22 +362,7 @@ export default function PdfBookReader({
       turningNextRef.current = false;
       setPreparingNext(false);
     }
-  }, [numPages, portrait, prepareNextPages]);
-
-  // Keep the portrait/landscape label right when the width changes.
-  // The page images are CSS-scaled, so no re-render is needed on resize.
-  useEffect(() => {
-    const onResize = () => {
-      const host = hostRef.current;
-      if (!host) return;
-      const g = computeGeometry(host.clientWidth, ratioRef.current);
-      if (geometryRef.current && sameGeometry(g, geometryRef.current)) return;
-      geometryRef.current = g;
-      setPortrait(g.portrait);
-    };
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, []);
+  }, [numPages, prepareNextPages]);
 
   // Keyboard: arrows turn the page.
   useEffect(() => {
