@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 
 export type HeaderMe = {
@@ -28,10 +28,12 @@ function BookMark() {
 
 export default function HeaderClient({ me }: { me: HeaderMe }) {
   const pathname = usePathname();
+  const router = useRouter();
 
   async function logout() {
     await authClient.signOut();
-    window.location.href = "/login";
+    router.replace("/login");
+    router.refresh();
   }
 
   const active = (href: string) =>

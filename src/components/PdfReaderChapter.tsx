@@ -58,14 +58,14 @@ export default function PdfReaderChapter({
         End of chapter
       </h2>
       <p className="muted">You finished {chapterTitle}.</p>
-      <p>
+      <div className="end-card-actions">
         <MarkReadButton
           bookSlug={bookSlug}
           chapterIndex={chapterIndex}
           alreadyRead={alreadyRead}
         />
-      </p>
-      <p>{navLinks}</p>
+      </div>
+      <div className="end-card-actions">{navLinks}</div>
     </>
   );
 
@@ -79,7 +79,7 @@ export default function PdfReaderChapter({
       </div>
       <h1>{chapterTitle}</h1>
       <PdfBookReader
-        key={chapterIndex}
+        key={`${chapterIndex}:${pdfUrl}`}
         pdfUrl={pdfUrl}
         endCard={endCard}
         resumeKey={`grantha-pdf-page:${bookSlug}:${chapterIndex}`}

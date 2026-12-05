@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { prisma } from "@/lib/prisma";
+import BookCard from "@/components/BookCard";
 
 const HERO_PHOTO =
   "https://images.pexels.com/photos/8500652/pexels-photo-8500652.jpeg?auto=compress&cs=tinysrgb&w=1200&h=800&fit=crop";
@@ -20,7 +22,52 @@ function Icon({
   );
 }
 
-export default function HomePage() {
+export default async function HomePage() {
+  let bookCount = 16;
+  let questionCount = 83;
+  let videoCount = 8;
+  let languageCount = 3;
+  let featuredBooks: Array<{
+    id: string;
+    slug: string;
+    title: string;
+    author: string;
+    language: string;
+    subject: string;
+    classLabel: string;
+    glyph: string;
+    cover: string;
+    _count: { chapters: number; questions: number };
+  }> = [];
+
+  try {
+    const [books, questions, videos, languages, recentBooks] =
+      await Promise.all([
+        prisma.book.count({ where: { status: "APPROVED" } }),
+        prisma.question.count({ where: { status: "APPROVED" } }),
+        prisma.video.count({ where: { status: "APPROVED" } }),
+        prisma.book.findMany({
+          where: { status: "APPROVED" },
+          select: { language: true },
+          distinct: ["language"],
+        }),
+        prisma.book.findMany({
+          where: { status: "APPROVED" },
+          include: { _count: { select: { chapters: true, questions: true } } },
+          orderBy: { createdAt: "desc" },
+          take: 4,
+        }),
+      ]);
+
+    bookCount = books;
+    questionCount = questions;
+    videoCount = videos;
+    languageCount = languages.length;
+    featuredBooks = recentBooks;
+  } catch (error) {
+    console.error("[home] Failed to load library overview", error);
+  }
+
   return (
     <div>
       <div className="card hero">
@@ -61,7 +108,7 @@ export default function HomePage() {
             <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
             <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
           </Icon>
-          <b>16</b>
+          <b>{bookCount}</b>
           <span>books · Classes 6–12</span>
         </div>
         <div className="stat">
@@ -69,7 +116,7 @@ export default function HomePage() {
             <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
             <polyline points="22 4 12 14.01 9 11.01" />
           </Icon>
-          <b>83</b>
+          <b>{questionCount}</b>
           <span>quiz questions</span>
         </div>
         <div className="stat">
@@ -77,7 +124,7 @@ export default function HomePage() {
             <polygon points="23 7 16 12 23 17 23 7" />
             <rect x="1" y="5" width="15" height="14" rx="2" />
           </Icon>
-          <b>8</b>
+          <b>{videoCount}</b>
           <span>video lessons</span>
         </div>
         <div className="stat">
@@ -86,10 +133,41 @@ export default function HomePage() {
             <line x1="2" y1="12" x2="22" y2="12" />
             <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
           </Icon>
-          <b>3</b>
+          <b>{languageCount}</b>
           <span>languages</span>
         </div>
       </div>
+
+      {featuredBooks.length > 0 && (
+        <section className="featured-section" aria-labelledby="featured-title">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">Explore the library</p>
+              <h2 id="featured-title">Recently added books</h2>
+            </div>
+            <Link href="/library" className="btn ghost small">
+              View all books
+            </Link>
+          </div>
+          <div className="grid grid-2">
+            {featuredBooks.map((book) => (
+              <BookCard
+                key={book.id}
+                slug={book.slug}
+                title={book.title}
+                author={book.author}
+                language={book.language}
+                subject={book.subject}
+                classLabel={book.classLabel}
+                glyph={book.glyph}
+                cover={book.cover}
+                chapterCount={book._count.chapters}
+                questionCount={book._count.questions}
+              />
+            ))}
+          </div>
+        </section>
+      )}
 
       <div className="grid grid-2">
         <div className="card">
