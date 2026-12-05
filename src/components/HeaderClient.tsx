@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 
 export type HeaderMe = {
@@ -11,16 +11,16 @@ export type HeaderMe = {
   points: number;
 } | null;
 
-function BookMark() {
+export function BookMark() {
   return (
     <span className="brand-mark" aria-hidden="true">
       <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
-        <rect x="2" y="4" width="10" height="18" rx="2" fill="#b78400" />
-        <rect x="14" y="4" width="10" height="18" rx="2" fill="#f5d76a" />
-        <line x1="5" y1="9" x2="9" y2="9" stroke="#1e3a2e" strokeWidth="1.6" strokeLinecap="round" />
-        <line x1="5" y1="13" x2="9" y2="13" stroke="#1e3a2e" strokeWidth="1.6" strokeLinecap="round" />
-        <line x1="17" y1="9" x2="21" y2="9" stroke="#1e3a2e" strokeWidth="1.6" strokeLinecap="round" />
-        <line x1="17" y1="13" x2="21" y2="13" stroke="#1e3a2e" strokeWidth="1.6" strokeLinecap="round" />
+        <rect className="mark-a" x="2" y="4" width="10" height="18" rx="2" />
+        <rect className="mark-b" x="14" y="4" width="10" height="18" rx="2" />
+        <line x1="5" y1="9" x2="9" y2="9" strokeWidth="1.6" strokeLinecap="round" />
+        <line x1="5" y1="13" x2="9" y2="13" strokeWidth="1.6" strokeLinecap="round" />
+        <line x1="17" y1="9" x2="21" y2="9" strokeWidth="1.6" strokeLinecap="round" />
+        <line x1="17" y1="13" x2="21" y2="13" strokeWidth="1.6" strokeLinecap="round" />
       </svg>
     </span>
   );
@@ -28,12 +28,10 @@ function BookMark() {
 
 export default function HeaderClient({ me }: { me: HeaderMe }) {
   const pathname = usePathname();
-  const router = useRouter();
 
   async function logout() {
     await authClient.signOut();
-    router.replace("/login");
-    router.refresh();
+    window.location.href = "/login";
   }
 
   const active = (href: string) =>

@@ -3,6 +3,8 @@ import { Inter } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
 import Header from "@/components/Header";
+import Sidebar from "@/components/Sidebar";
+import { ThemeProvider } from "@/components/ThemeProvider";
 import { getCurrentUser } from "@/lib/auth";
 
 const inter = Inter({
@@ -26,32 +28,36 @@ export default async function RootLayout({
   return (
     <html lang="en">
       <body className={inter.variable}>
-        <Header me={me} />
-        <main>
-          <div className="container">{children}</div>
-        </main>
-        <footer className="site-footer">
-          <div className="container">
-            <nav className="footer-links">
-              <Link href="/library">Library</Link>
-              <Link href="/videos">Videos</Link>
-              <Link href="/exam-prep">Exam Prep</Link>
-              {me ? (
-                <Link href="/dashboard">Dashboard</Link>
-              ) : (
-                <Link href="/login">Log in</Link>
-              )}
-            </nav>
-            <p>
-              Grantha Library — Digital Library and Knowledge Sharing
-              Platform for Government Schools
-            </p>
-            <p>
-              Built with Next.js, Prisma and Supabase · Classes 6 to 12 ·
-              Kannada, Hindi and English
-            </p>
+        <ThemeProvider>
+          {me ? <Sidebar me={me} /> : <Header me={me} />}
+          <div className={me ? "app-with-sidebar" : undefined}>
+            <main>
+              <div className="container">{children}</div>
+            </main>
+            <footer className="site-footer">
+              <div className="container">
+                <nav className="footer-links">
+                  <Link href="/library">Library</Link>
+                  <Link href="/videos">Videos</Link>
+                  <Link href="/exam-prep">Exam Prep</Link>
+                  {me ? (
+                    <Link href="/dashboard">Dashboard</Link>
+                  ) : (
+                    <Link href="/login">Log in</Link>
+                  )}
+                </nav>
+                <p>
+                  Grantha Library — Digital Library and Knowledge Sharing
+                  Platform for Government Schools
+                </p>
+                <p>
+                  Built with Next.js, Prisma and Supabase · Classes 6 to 12 ·
+                  Kannada, Hindi and English
+                </p>
+              </div>
+            </footer>
           </div>
-        </footer>
+        </ThemeProvider>
       </body>
     </html>
   );
