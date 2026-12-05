@@ -35,6 +35,16 @@ const COVER_CLASS: Record<string, string> = {
   rose: "cover-rose",
 };
 
+// A photo chosen by a book's slug wins over the cover-key photo. Used for
+// books whose cover key is shared with another book (the two NCERT PDFs
+// uploaded by a teacher both default to "teal", so they would otherwise show
+// the same sunlight photo as Light).
+const COVER_PHOTO_BY_SLUG: Record<string, string> = {
+  fepr101:
+    "https://images.pexels.com/photos/6929278/pexels-photo-6929278.jpeg?auto=compress&cs=tinysrgb&w=600&h=900&fit=crop",
+  fepr1ps:
+    "https://images.pexels.com/photos/6157214/pexels-photo-6157214.jpeg?auto=compress&cs=tinysrgb&w=600&h=900&fit=crop",
+};
 // Real photographs (Pexels) for the 16 seeded books, one per cover key.
 // A cover key with no photo here falls back to the plain colour tile.
 const COVER_PHOTO: Record<string, string> = {
@@ -81,7 +91,7 @@ export default function BookCard({
         .map((s) => [s.toLowerCase(), s] as [string, string])
     ).values()
   );
-  const photo = COVER_PHOTO[cover];
+  const photo = COVER_PHOTO_BY_SLUG[slug] ?? COVER_PHOTO[cover];
   return (
     <div className="card book-card" style={{ height: "100%" }}>
       <div
