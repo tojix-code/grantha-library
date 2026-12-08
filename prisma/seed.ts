@@ -6,10 +6,17 @@
  * demo student Aditya, and the demo leaderboard.
  * Nothing here is invented — every book, question and video comes from
  * the demo files. Run with: npx prisma db seed
+ *
+ * Demo passwords: NEVER hardcode them here. Each demo password comes from
+ * DEMO_STUDENT_PASSWORD / DEMO_TEACHER_PASSWORD / DEMO_ADMIN_PASSWORD
+ * when set; otherwise a strong random password is generated and printed
+ * in the seed output (save it — it is not stored anywhere else).
  */
+import "dotenv/config";
 import { Role } from "@prisma/client";
 import { prisma } from "../src/lib/prisma";
 import bcrypt from "bcryptjs";
+import crypto from "crypto";
 import fs from "fs";
 import path from "path";
 
@@ -75,6 +82,33 @@ function classNum(label: string): number {
   return m ? parseInt(m[1], 10) : 0;
 }
 
+// Typable characters only (no ambiguous 0/O, 1/l/I) so a generated
+// password can be typed in by hand on a phone or keyboard.
+const DEMO_PASSWORD_CHARS =
+  "abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789";
+
+function generateDemoPassword(): string {
+  const bytes = crypto.randomBytes(16);
+  return Array.from(
+    bytes,
+    (b) => DEMO_PASSWORD_CHARS[b % DEMO_PASSWORD_CHARS.length]
+  ).join("");
+}
+
+/**
+ * Demo password for one role: from the named env var when set, otherwise
+ * a fresh strong random password. The returned `generated` flag tells the
+ * caller whether the password must be printed (env-supplied ones are the
+ * operator's secret and are never printed).
+ */
+function resolveDemoPassword(
+  envVar: string
+): { password: string; generated: boolean } {
+  const fromEnv = process.env[envVar];
+  if (fromEnv) return { password: fromEnv, generated: false };
+  return { password: generateDemoPassword(), generated: true };
+}
+
 async function ensureCredentialAccount(userId: string, hash: string) {
   // better-auth keeps passwords in Account (providerId "credential"),
   // not in User.password. The seed writes both so email login works
@@ -109,9 +143,17 @@ async function main() {
   }
 
   // --- Demo accounts ---
-  const studentHash = await bcrypt.hash("student123", 10);
-  const teacherHash = await bcrypt.hash("teacher123", 10);
-  const adminHash = await bcrypt.hash("admin123", 10);
+  // No password is hardcoded here. Env vars win; anything unset gets a
+  // fresh random password printed at the end of the seed output. Note:
+  // upserts below only set the password on CREATE — re-seeding an
+  // existing database does not change any existing user's password
+  // (use prisma/rotate-demo-passwords.ts to rotate live passwords).
+  const studentPw = resolveDemoPassword("DEMO_STUDENT_PASSWORD");
+  const teacherPw = resolveDemoPassword("DEMO_TEACHER_PASSWORD");
+  const adminPw = resolveDemoPassword("DEMO_ADMIN_PASSWORD");
+  const studentHash = await bcrypt.hash(studentPw.password, 10);
+  const teacherHash = await bcrypt.hash(teacherPw.password, 10);
+  const adminHash = await bcrypt.hash(adminPw.password, 10);
 
   const aditya = await prisma.user.upsert({
     where: { email: "aditya@grantha.local" },
@@ -342,6 +384,20 @@ async function main() {
     users: await prisma.user.count(),
   };
   console.log("Seed complete:", counts);
+  // Generated demo passwords are printed here and nowhere else — save
+  // them now. Passwords supplied via env vars are not printed.
+  const generated: [string, string, { password: string; generated: boolean }][] = [
+    ["Student", "aditya@grantha.local", studentPw],
+    ["Teacher", "teacher@grantha.local", teacherPw],
+    ["Admin", "admin@grantha.local", adminPw],
+  ];
+  for (const [label, email, pw] of generated) {
+    if (pw.generated) {
+      console.log(`Demo password (generated) — ${label} (${email}): ${pw.password}`);
+    } else {
+      console.log(`Demo password — ${label} (${email}): from env var, not printed`);
+    }
+  }
 }
 
 main()

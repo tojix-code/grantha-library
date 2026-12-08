@@ -13,9 +13,10 @@ export type ExamQuestion = {
 type ReviewItem = {
   question: string;
   options: string[];
-  correctIndex: number;
+  // null until the final (3rd) attempt, when answers are revealed.
+  correctIndex: number | null;
   chosenIndex: number;
-  explanation: string;
+  explanation: string | null;
   topic: string;
 };
 
@@ -25,6 +26,10 @@ type Result = {
   total: number;
   seconds: number;
   pointsEarned: number;
+  answersRevealed: boolean;
+  attemptsUsed: number;
+  attemptsLeft: number;
+  attemptLimit: number;
   review: ReviewItem[];
   topics: Record<string, { correct: number; total: number }>;
 };
@@ -155,6 +160,12 @@ export default function ExamRunner({
           <div className="progress-bar" style={{ margin: "12px 0" }}>
             <div style={{ width: `${pct}%` }} />
           </div>
+          <p className="small muted">
+            Attempt {result.attemptsUsed} of {result.attemptLimit}
+            {result.attemptsLeft > 0
+              ? ` · ${result.attemptsLeft} attempt${result.attemptsLeft === 1 ? "" : "s"} left`
+              : " · no attempts left"}
+          </p>
         </div>
 
         {Object.keys(result.topics).length > 0 && (
@@ -181,35 +192,74 @@ export default function ExamRunner({
           </div>
         )}
 
-        <h2>Review</h2>
-        {result.review.map((item, i) => (
-          <div key={i} className="card">
-            <p className="small muted">
-              Question {i + 1} · {item.topic}
-            </p>
+        {!result.answersRevealed ? (
+          <div className="card">
+            <h2>Review</h2>
             <p>
-              <b>{item.question}</b>
+              Correct answers and explanations will be revealed after your
+              final attempt. You have {result.attemptsLeft} attempt
+              {result.attemptsLeft === 1 ? "" : "s"} left.
             </p>
-            {item.options.map((opt, oi) => {
-              let cls = "quiz-option";
-              if (oi === item.correctIndex) cls += " correct";
-              else if (oi === item.chosenIndex) cls += " wrong";
-              return (
-                <div key={oi} className={cls}>
-                  {opt}
-                  {oi === item.chosenIndex && oi !== item.correctIndex
-                    ? " — your answer"
-                    : ""}
-                  {oi === item.correctIndex ? " — correct answer" : ""}
-                </div>
-              );
-            })}
-            {item.chosenIndex === -1 && (
-              <p className="small muted">You did not answer this question.</p>
-            )}
-            <p className="small">{item.explanation}</p>
+            {result.review.map((item, i) => (
+              <div key={i}>
+                <p className="small muted">
+                  Question {i + 1} · {item.topic}
+                </p>
+                <p>
+                  <b>{item.question}</b>
+                </p>
+                {item.options.map((opt, oi) => (
+                  <div
+                    key={oi}
+                    className={`quiz-option${oi === item.chosenIndex ? " selected" : ""}`}
+                  >
+                    {opt}
+                    {oi === item.chosenIndex ? " — your answer" : ""}
+                  </div>
+                ))}
+                {item.chosenIndex === -1 && (
+                  <p className="small muted">
+                    You did not answer this question.
+                  </p>
+                )}
+              </div>
+            ))}
           </div>
-        ))}
+        ) : (
+          <>
+            <h2>Review</h2>
+            {result.review.map((item, i) => (
+              <div key={i} className="card">
+                <p className="small muted">
+                  Question {i + 1} · {item.topic}
+                </p>
+                <p>
+                  <b>{item.question}</b>
+                </p>
+                {item.options.map((opt, oi) => {
+                  let cls = "quiz-option";
+                  if (oi === item.correctIndex) cls += " correct";
+                  else if (oi === item.chosenIndex) cls += " wrong";
+                  return (
+                    <div key={oi} className={cls}>
+                      {opt}
+                      {oi === item.chosenIndex && oi !== item.correctIndex
+                        ? " — your answer"
+                        : ""}
+                      {oi === item.correctIndex ? " — correct answer" : ""}
+                    </div>
+                  );
+                })}
+                {item.chosenIndex === -1 && (
+                  <p className="small muted">
+                    You did not answer this question.
+                  </p>
+                )}
+                {item.explanation && <p className="small">{item.explanation}</p>}
+              </div>
+            ))}
+          </>
+        )}
 
         <Link href="/exam-prep" className="btn">
           Back to Exam Prep

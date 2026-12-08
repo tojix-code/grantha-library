@@ -30,7 +30,7 @@ export default async function ExamPrepDetailPage({
   }
 
   const found = await prisma.question.findMany({
-    where: { id: { in: set.questionIds } },
+    where: { id: { in: set.questionIds }, status: "APPROVED" },
   });
   const byId = new Map(found.map((q) => [q.id, q]));
   // Keep the set's own question order, and never send answers to the client.

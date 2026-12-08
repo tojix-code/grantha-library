@@ -20,6 +20,10 @@ export async function POST(req: Request) {
 
   const book = await prisma.book.findUnique({ where: { slug: body.bookSlug } });
   if (!book) return NextResponse.json({ error: "Book not found." }, { status: 404 });
+  // Pending books are off-limits except to their owner and admins.
+  if (book.status !== "APPROVED" && user.role !== "ADMIN" && book.createdById !== user.id) {
+    return NextResponse.json({ error: "This book is not approved yet." }, { status: 403 });
+  }
 
   const existing = await prisma.bookmark.findUnique({
     where: { userId_bookId: { userId: user.id, bookId: book.id } },

@@ -229,44 +229,6 @@ export default async function HomePage() {
         </div>
       </div>
 
-      <div className="card">
-        <h2>Demo accounts</h2>
-        <p className="small muted">
-          Seeded by the demo data. Use these to explore every role.
-        </p>
-        <table className="table">
-          <thead>
-            <tr>
-              <th>Role</th>
-              <th>Email</th>
-              <th>Password</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>
-                <span className="role-badge">Student</span> Aditya
-              </td>
-              <td>aditya@grantha.local</td>
-              <td>student123</td>
-            </tr>
-            <tr>
-              <td>
-                <span className="role-badge">Teacher</span>
-              </td>
-              <td>teacher@grantha.local</td>
-              <td>teacher123</td>
-            </tr>
-            <tr>
-              <td>
-                <span className="role-badge">Admin</span>
-              </td>
-              <td>admin@grantha.local</td>
-              <td>admin123</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
     </div>
   );
 }

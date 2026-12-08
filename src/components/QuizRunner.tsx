@@ -13,9 +13,10 @@ export type QuizQuestion = {
 type ReviewItem = {
   question: string;
   options: string[];
-  correctIndex: number;
+  // null until the final (3rd) attempt, when answers are revealed.
+  correctIndex: number | null;
   chosenIndex: number;
-  explanation: string;
+  explanation: string | null;
   topic: string;
 };
 
@@ -24,6 +25,10 @@ type QuizResult = {
   total: number;
   seconds: number;
   pointsEarned: number;
+  answersRevealed: boolean;
+  attemptsUsed: number;
+  attemptsLeft: number;
+  attemptLimit: number;
   review: ReviewItem[];
   topics: Record<string, { correct: number; total: number }>;
 };
@@ -151,10 +156,22 @@ export default function QuizRunner({
               ))}
             </tbody>
           </table>
+          <p className="small muted">
+            Attempt {result.attemptsUsed} of {result.attemptLimit}
+            {result.attemptsLeft > 0
+              ? ` · ${result.attemptsLeft} attempt${result.attemptsLeft === 1 ? "" : "s"} left`
+              : " · no attempts left"}
+          </p>
           <p>
-            <button className="btn amber" type="button" onClick={retake}>
-              Retake quiz
-            </button>{" "}
+            {result.attemptsLeft > 0 ? (
+              <button className="btn amber" type="button" onClick={retake}>
+                Retake quiz
+              </button>
+            ) : (
+              <span className="small muted">
+                You have used all {result.attemptLimit} attempts for this quiz.
+              </span>
+            )}{" "}
             <Link href="/results" className="btn ghost">
               See my results
             </Link>{" "}
@@ -164,35 +181,74 @@ export default function QuizRunner({
           </p>
         </div>
 
-        <h2>Review your answers</h2>
-        {result.review.map((item, i) => (
-          <div className="card" key={i}>
+        {!result.answersRevealed ? (
+          <div className="card">
+            <h2>Review your answers</h2>
             <p>
-              <b>
-                Q{i + 1}. {item.question}
-              </b>
+              Correct answers and explanations will be revealed after your
+              final attempt. You have {result.attemptsLeft} attempt
+              {result.attemptsLeft === 1 ? "" : "s"} left.
             </p>
-            <p className="small muted">{item.topic}</p>
-            {item.options.map((opt, oi) => {
-              let cls = "quiz-option";
-              if (oi === item.correctIndex) cls += " correct";
-              else if (oi === item.chosenIndex) cls += " wrong";
-              return (
-                <div key={oi} className={cls}>
-                  {opt}
-                  {oi === item.correctIndex ? " ✓" : ""}
-                  {oi === item.chosenIndex && oi !== item.correctIndex
-                    ? " — your answer"
-                    : ""}
-                </div>
-              );
-            })}
-            {item.chosenIndex === -1 && (
-              <p className="small muted">You did not answer this question.</p>
-            )}
-            <p className="small">{item.explanation}</p>
+            {result.review.map((item, i) => (
+              <div key={i}>
+                <p>
+                  <b>
+                    Q{i + 1}. {item.question}
+                  </b>
+                </p>
+                <p className="small muted">{item.topic}</p>
+                {item.options.map((opt, oi) => (
+                  <div
+                    key={oi}
+                    className={`quiz-option${oi === item.chosenIndex ? " selected" : ""}`}
+                  >
+                    {opt}
+                    {oi === item.chosenIndex ? " — your answer" : ""}
+                  </div>
+                ))}
+                {item.chosenIndex === -1 && (
+                  <p className="small muted">
+                    You did not answer this question.
+                  </p>
+                )}
+              </div>
+            ))}
           </div>
-        ))}
+        ) : (
+          <>
+            <h2>Review your answers</h2>
+            {result.review.map((item, i) => (
+              <div className="card" key={i}>
+                <p>
+                  <b>
+                    Q{i + 1}. {item.question}
+                  </b>
+                </p>
+                <p className="small muted">{item.topic}</p>
+                {item.options.map((opt, oi) => {
+                  let cls = "quiz-option";
+                  if (oi === item.correctIndex) cls += " correct";
+                  else if (oi === item.chosenIndex) cls += " wrong";
+                  return (
+                    <div key={oi} className={cls}>
+                      {opt}
+                      {oi === item.correctIndex ? " ✓" : ""}
+                      {oi === item.chosenIndex && oi !== item.correctIndex
+                        ? " — your answer"
+                        : ""}
+                    </div>
+                  );
+                })}
+                {item.chosenIndex === -1 && (
+                  <p className="small muted">
+                    You did not answer this question.
+                  </p>
+                )}
+                {item.explanation && <p className="small">{item.explanation}</p>}
+              </div>
+            ))}
+          </>
+        )}
       </div>
     );
   }

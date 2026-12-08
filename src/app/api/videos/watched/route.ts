@@ -19,8 +19,20 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "videoId is required." }, { status: 400 });
   }
 
-  const video = await prisma.video.findUnique({ where: { id: body.videoId } });
+  const video = await prisma.video.findUnique({
+    where: { id: body.videoId },
+    include: { book: { select: { status: true, createdById: true } } },
+  });
   if (!video) return NextResponse.json({ error: "Video not found." }, { status: 404 });
+  // Pending videos (and videos on pending books) are off-limits except to
+  // their owner and admins.
+  const isOwner =
+    video.createdById === user.id || video.book?.createdById === user.id;
+  const videoApproved = video.status === "APPROVED";
+  const bookApproved = !video.book || video.book.status === "APPROVED";
+  if ((!videoApproved || !bookApproved) && user.role !== "ADMIN" && !isOwner) {
+    return NextResponse.json({ error: "This video is not approved yet." }, { status: 403 });
+  }
 
   await prisma.videoWatch.upsert({
     where: { userId_videoId: { userId: user.id, videoId: video.id } },

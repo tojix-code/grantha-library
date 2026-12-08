@@ -34,21 +34,6 @@ export default function LoginForm({ googleEnabled }: { googleEnabled: boolean })
     });
   }
 
-  function fillDemo(role: "student" | "teacher" | "admin") {
-    const map = {
-      student: "aditya@grantha.local",
-      teacher: "teacher@grantha.local",
-      admin: "admin@grantha.local",
-    } as const;
-    const pass = {
-      student: "student123",
-      teacher: "teacher123",
-      admin: "admin123",
-    } as const;
-    setEmail(map[role]);
-    setPassword(pass[role]);
-  }
-
   return (
     <div className="card form">
       <h1>Log in</h1>
@@ -89,22 +74,6 @@ export default function LoginForm({ googleEnabled }: { googleEnabled: boolean })
       <p className="small">
         No account yet? <Link href="/register">Create one</Link>
       </p>
-      <div className="card demo-box" style={{ marginTop: 16 }}>
-        <p className="small" style={{ marginTop: 0 }}>
-          <b>Demo accounts</b> — tap to fill in:
-        </p>
-        <p>
-          <button className="btn small ghost" type="button" onClick={() => fillDemo("student")}>
-            Student · Aditya
-          </button>{" "}
-          <button className="btn small ghost" type="button" onClick={() => fillDemo("teacher")}>
-            Teacher
-          </button>{" "}
-          <button className="btn small ghost" type="button" onClick={() => fillDemo("admin")}>
-            Admin
-          </button>
-        </p>
-      </div>
     </div>
   );
 }
