@@ -829,6 +829,21 @@ label { display: block; font-weight: 600; margin: 12px 0 4px; }
   transition: width 0.3s;
 }
 .book3d-hint { text-align: center; color: var(--muted-text); font-size: 0.85rem; margin-top: 8px; }
+/* Full screen reading: the reader takes over the screen with a clean
+   background, so the book is all there is to look at. The Minimise
+   button sits at the top so it is easy to find and come back. */
+.reader-fullscreen:fullscreen {
+  background: var(--bg);
+  padding: 20px 16px;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+.reader-fullscreen-exit {
+  display: flex;
+  justify-content: flex-end;
+  max-width: 960px;
+  margin: 0 auto 12px;
+}
 @media (max-width: 640px) {
   .flip-page { padding: 24px 20px; }
   .book3d-text { font-size: 1.15rem; line-height: 1.7; }

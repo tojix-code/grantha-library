@@ -85,8 +85,32 @@ export default function PdfBookReader({
   const [error, setError] = useState("");
   const [page, setPage] = useState(0);
   const [portrait, setPortrait] = useState(true);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const pageRef = useRef(page);
   pageRef.current = page;
+
+  // Full screen reading: the whole reader takes over the screen.
+  // The browser fires fullscreenchange on Escape too, so the button
+  // always shows the right state.
+  useEffect(() => {
+    const onChange = () => {
+      setIsFullscreen(Boolean(document.fullscreenElement));
+    };
+    document.addEventListener("fullscreenchange", onChange);
+    return () => document.removeEventListener("fullscreenchange", onChange);
+  }, []);
+
+  async function toggleFullscreen() {
+    try {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+      } else {
+        await rootRef.current?.requestFullscreen();
+      }
+    } catch {
+      // Full screen is not available here; the reader still works.
+    }
+  }
 
   // Same-origin PDF files (in public/ncert-pdfs/) load directly; an
   // external PDF address still goes through the /api/pdf proxy.
@@ -296,7 +320,14 @@ export default function PdfBookReader({
   }
 
   return (
-    <div ref={rootRef}>
+    <div ref={rootRef} className="reader-fullscreen">
+      {isFullscreen && (
+        <div className="reader-fullscreen-exit">
+          <button type="button" className="btn small" onClick={toggleFullscreen}>
+            Minimise
+          </button>
+        </div>
+      )}
       {loading && <p className="muted">Loading the book…</p>}
       {numPages > 0 && (
         <div
@@ -343,6 +374,13 @@ export default function PdfBookReader({
               disabled={atEnd}
             >
               Next ›
+            </button>
+            <button
+              type="button"
+              className="btn small ghost"
+              onClick={toggleFullscreen}
+            >
+              {isFullscreen ? "Minimise" : "Full screen"}
             </button>
           </div>
           <div className="book3d-bar">

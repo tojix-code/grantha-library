@@ -173,8 +173,32 @@ export default function BookReader({
   const [measured, setMeasured] = useState(false);
   const [page, setPage] = useState(0);
   const [portrait, setPortrait] = useState(true);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const pageRef = useRef(page);
   pageRef.current = page;
+
+  // Full screen reading: the whole reader takes over the screen.
+  // The browser fires fullscreenchange on Escape too, so the button
+  // always shows the right state.
+  useEffect(() => {
+    const onChange = () => {
+      setIsFullscreen(Boolean(document.fullscreenElement));
+    };
+    document.addEventListener("fullscreenchange", onChange);
+    return () => document.removeEventListener("fullscreenchange", onChange);
+  }, []);
+
+  async function toggleFullscreen() {
+    try {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+      } else {
+        await rootRef.current?.requestFullscreen();
+      }
+    } catch {
+      // Full screen is not available here; the reader still works.
+    }
+  }
 
   const paragraphsKey = paragraphs.join("\n");
   const paragraphsRef = useRef(paragraphs);
@@ -300,7 +324,14 @@ export default function BookReader({
     : (Math.min(page + 2, total) / total) * 100;
 
   return (
-    <div ref={rootRef}>
+    <div ref={rootRef} className="reader-fullscreen">
+      {isFullscreen && (
+        <div className="reader-fullscreen-exit">
+          <button type="button" className="btn small" onClick={toggleFullscreen}>
+            Minimise
+          </button>
+        </div>
+      )}
       <div
         ref={measurerRef}
         aria-hidden="true"
@@ -340,6 +371,13 @@ export default function BookReader({
           disabled={atEnd}
         >
           Next ›
+        </button>
+        <button
+          type="button"
+          className="btn small ghost"
+          onClick={toggleFullscreen}
+        >
+          {isFullscreen ? "Minimise" : "Full screen"}
         </button>
       </div>
       <div className="book3d-bar">
