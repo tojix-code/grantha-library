@@ -6,6 +6,21 @@ import BookCard from "@/components/BookCard";
 import QotdCard from "@/components/QotdCard";
 import PicksShelf from "@/components/PicksShelf";
 import StreakBadges from "@/components/StreakBadges";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 
 
 export default async function DashboardPage() {
@@ -75,6 +90,14 @@ export default async function DashboardPage() {
     .filter((b) => b._count.questions > 0)
     .slice(0, 4);
 
+  const stats = [
+    { value: booksStarted, label: "books started" },
+    { value: quizzesCompleted, label: "quizzes completed" },
+    { value: `${bestScorePct}%`, label: "best quiz score" },
+    { value: videosWatched, label: "videos watched" },
+    { value: user.points, label: "points" },
+  ];
+
   return (
     <div>
       <h1>Welcome back, {user.name}!</h1>
@@ -83,27 +106,15 @@ export default async function DashboardPage() {
         {user.school ?? "Keep reading a little every day."}
       </p>
 
-      <div className="stat-grid">
-        <div className="stat">
-          <b>{booksStarted}</b>
-          <span>books started</span>
-        </div>
-        <div className="stat">
-          <b>{quizzesCompleted}</b>
-          <span>quizzes completed</span>
-        </div>
-        <div className="stat">
-          <b>{bestScorePct}%</b>
-          <span>best quiz score</span>
-        </div>
-        <div className="stat">
-          <b>{videosWatched}</b>
-          <span>videos watched</span>
-        </div>
-        <div className="stat">
-          <b>{user.points}</b>
-          <span>points</span>
-        </div>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        {stats.map((s) => (
+          <Card key={s.label} className="py-4">
+            <CardContent className="px-4 text-center">
+              <div className="text-2xl font-bold">{s.value}</div>
+              <p className="text-sm text-muted-foreground">{s.label}</p>
+            </CardContent>
+          </Card>
+        ))}
       </div>
 
       {progressRows.length > 0 && (
@@ -138,91 +149,97 @@ export default async function DashboardPage() {
       )}
 
       {recommended.length > 0 && (
-        <div className="card">
-          <h2>Recommended for you</h2>
-          <p className="muted small">
-            Books with a quiz you have not tried yet.
-          </p>
-          <div className="grid grid-2">
-            {recommended.map((b) => (
-              <BookCard
-                key={b.id}
-                slug={b.slug}
-                title={b.title}
-                author={b.author}
-                language={b.language}
-                subject={b.subject}
-                classLabel={b.classLabel}
-                glyph={b.glyph}
-                cover={b.cover}
-                chapterCount={b._count.chapters}
-                questionCount={b._count.questions}
-              />
-            ))}
-          </div>
-        </div>
+        <Card className="mb-4">
+          <CardHeader>
+            <CardTitle>Recommended for you</CardTitle>
+            <CardDescription>
+              Books with a quiz you have not tried yet.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-2">
+              {recommended.map((b) => (
+                <BookCard
+                  key={b.id}
+                  slug={b.slug}
+                  title={b.title}
+                  author={b.author}
+                  language={b.language}
+                  subject={b.subject}
+                  classLabel={b.classLabel}
+                  glyph={b.glyph}
+                  cover={b.cover}
+                  chapterCount={b._count.chapters}
+                  questionCount={b._count.questions}
+                />
+              ))}
+            </div>
+          </CardContent>
+        </Card>
       )}
 
       <QotdCard />
       <PicksShelf />
       <StreakBadges userId={user.id} />
 
-      <div className="card">
-        <h2>Leaderboard</h2>
-        <p className="muted small">Top students by points.</p>
-        {leaderboard.length === 0 ? (
-          <p className="muted">No scores yet — be the first!</p>
-        ) : (
-          <table className="table">
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Name</th>
-                <th>Class</th>
-                <th>Points</th>
-              </tr>
-            </thead>
-            <tbody>
-              {leaderboard.map((entry, i) => (
-                <tr
-                  key={entry.id}
-                  style={
-                    entry.id === user.id
-                      ? { background: "#fff3c2", fontWeight: 700 }
-                      : undefined
-                  }
-                >
-                  <td>{i + 1}</td>
-                  <td>
-                    {entry.name}
-                    {entry.id === user.id ? " (you)" : ""}
-                  </td>
-                  <td>{entry.classLabel ?? "—"}</td>
-                  <td>{entry.points}</td>
-                </tr>
-              ))}
-              {!inTop && (
-                <>
-                  <tr>
-                    <td colSpan={4} className="muted small" style={{ textAlign: "center" }}>···</td>
-                  </tr>
-                  <tr style={{ background: "#fff3c2", fontWeight: 700 }}>
-                    <td>{userRank}</td>
-                    <td>
-                      {user.name} (you)
-                    </td>
-                    <td>{user.classLabel ?? "—"}</td>
-                    <td>{user.points}</td>
-                  </tr>
-                </>
-              )}
-            </tbody>
-          </table>
-        )}
-        <p>
-          <Link href="/results">See the full leaderboard →</Link>
-        </p>
-      </div>
+      <Card className="mb-4">
+        <CardHeader>
+          <CardTitle>Leaderboard</CardTitle>
+          <CardDescription>Top students by points.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {leaderboard.length === 0 ? (
+            <p className="text-muted-foreground">No scores yet — be the first!</p>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>#</TableHead>
+                  <TableHead>Name</TableHead>
+                  <TableHead>Class</TableHead>
+                  <TableHead>Points</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {leaderboard.map((entry, i) => (
+                  <TableRow
+                    key={entry.id}
+                    className={
+                      entry.id === user.id ? "bg-accent font-bold" : undefined
+                    }
+                  >
+                    <TableCell>{i + 1}</TableCell>
+                    <TableCell>
+                      {entry.name}
+                      {entry.id === user.id ? " (you)" : ""}
+                    </TableCell>
+                    <TableCell>{entry.classLabel ?? "—"}</TableCell>
+                    <TableCell>{entry.points}</TableCell>
+                  </TableRow>
+                ))}
+                {!inTop && (
+                  <>
+                    <TableRow>
+                      <TableCell colSpan={4} className="text-center text-sm text-muted-foreground">···</TableCell>
+                    </TableRow>
+                    <TableRow className="bg-accent font-bold">
+                      <TableCell>{userRank}</TableCell>
+                      <TableCell>
+                        {user.name} (you)
+                      </TableCell>
+                      <TableCell>{user.classLabel ?? "—"}</TableCell>
+                      <TableCell>{user.points}</TableCell>
+                    </TableRow>
+                  </>
+                )}
+              </TableBody>
+            </Table>
+          )}
+          <p>
+            <Link href="/results">See the full leaderboard →</Link>
+          </p>
+        </CardContent>
+      </Card>
     </div>
   );
 }

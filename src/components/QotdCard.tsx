@@ -1,6 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 
 type QotdState = {
   question: {
@@ -54,46 +61,50 @@ export default function QotdCard() {
   const correctIndex = result?.correctIndex;
 
   return (
-    <div className="card qotd">
-      <h3>☀️ Question of the Day</h3>
-      <p className="small muted">
-        {q.topic}
-        {q.subject ? ` · ${q.subject}` : ""}
-        {q.bookTitle ? ` · from “${q.bookTitle}”` : ""}
-      </p>
-      <p>
-        <b>{q.question}</b>
-      </p>
-      {q.options.map((opt, i) => {
-        let cls = "quiz-option";
-        if (answered) {
-          if (i === correctIndex) cls += " correct";
-          else if (i === picked) cls += " wrong";
-        } else if (i === picked) cls += " selected";
-        return (
-          <button
-            key={i}
-            className={cls}
-            disabled={answered || busy}
-            onClick={() => answer(i)}
-          >
-            {opt}
-          </button>
-        );
-      })}
-      {result && (
-        <div className={result.correct ? "success" : "error"}>
-          {result.correct
-            ? `Correct! +${result.points} points.`
-            : "Not quite — the correct answer is highlighted above."}{" "}
-          {result.explanation}
-        </div>
-      )}
-      {state.answered && !result && (
-        <p className="small muted">
-          You already answered today — come back tomorrow for a new question.
+    <Card className="qotd mb-4">
+      <CardHeader>
+        <CardTitle>☀️ Question of the Day</CardTitle>
+        <CardDescription>
+          {q.topic}
+          {q.subject ? ` · ${q.subject}` : ""}
+          {q.bookTitle ? ` · from “${q.bookTitle}”` : ""}
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <p>
+          <b>{q.question}</b>
         </p>
-      )}
-    </div>
+        {q.options.map((opt, i) => {
+          let cls = "quiz-option";
+          if (answered) {
+            if (i === correctIndex) cls += " correct";
+            else if (i === picked) cls += " wrong";
+          } else if (i === picked) cls += " selected";
+          return (
+            <button
+              key={i}
+              className={cls}
+              disabled={answered || busy}
+              onClick={() => answer(i)}
+            >
+              {opt}
+            </button>
+          );
+        })}
+        {result && (
+          <div className={result.correct ? "success" : "error"}>
+            {result.correct
+              ? `Correct! +${result.points} points.`
+              : "Not quite — the correct answer is highlighted above."}{" "}
+            {result.explanation}
+          </div>
+        )}
+        {state.answered && !result && (
+          <p className="small muted">
+            You already answered today — come back tomorrow for a new question.
+          </p>
+        )}
+      </CardContent>
+    </Card>
   );
 }

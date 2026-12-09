@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Card, CardContent } from "@/components/ui/card";
 
 export type BookCardProps = {
   slug: string;
@@ -66,6 +67,10 @@ const COVER_PHOTO: Record<string, string> = {
   rose: "https://images.pexels.com/photos/1125776/pexels-photo-1125776.jpeg?auto=compress&cs=tinysrgb&w=600&h=900&fit=crop",
 };
 
+export function coverPhotoFor(slug: string, cover: string): string | undefined {
+  return COVER_PHOTO_BY_SLUG[slug] ?? COVER_PHOTO[cover];
+}
+
 export default function BookCard({
   slug,
   title,
@@ -91,60 +96,64 @@ export default function BookCard({
         .map((s) => [s.toLowerCase(), s] as [string, string])
     ).values()
   );
-  const photo = COVER_PHOTO_BY_SLUG[slug] ?? COVER_PHOTO[cover];
+  const photo = coverPhotoFor(slug, cover);
   return (
-    <div className="card book-card" style={{ height: "100%" }}>
-      <div
-        className={`book-cover ${photo ? "book-cover-photo" : COVER_CLASS[cover] ?? "cover-teal"}`}
-      >
-        {photo && (
-          <img className="cover-photo" src={photo} alt="" loading="lazy" />
-        )}
-        <span className="cover-class">{classLabel}</span>
-        <h3 className="cover-title">{title}</h3>
-        {!photo && (
-          <span className="cover-glyph" aria-hidden="true">
-            {glyph}
-          </span>
-        )}
-      </div>
-      <div className="book-info">
-        <p className="small muted">
-          {author} · {classLabel}
-        </p>
-        <p>
-          {chips.map((chip) => (
-            <span key={chip} className="chip">
-              {chip}
-            </span>
-          ))}
-          {isPdf && <span className="chip">PDF</span>}
-          <span className="chip amber">
-            {chapterCount} chapters · {questionCount} quiz questions
-          </span>
-        </p>
-        {typeof progressPct === "number" && (
-          <div style={{ margin: "8px 0" }}>
-            <div className="progress-bar">
-              <div style={{ width: `${progressPct}%` }} />
-            </div>
-            <p className="small muted">{progressPct}% read</p>
+    <Card className="h-full">
+      <CardContent className="flex-1 px-6">
+        <div className="book-card" style={{ height: "100%" }}>
+          <div
+            className={`book-cover ${photo ? "book-cover-photo" : COVER_CLASS[cover] ?? "cover-teal"}`}
+          >
+            {photo && (
+              <img className="cover-photo" src={photo} alt="" loading="lazy" />
+            )}
+            <span className="cover-class">{classLabel}</span>
+            <h3 className="cover-title">{title}</h3>
+            {!photo && (
+              <span className="cover-glyph" aria-hidden="true">
+                {glyph}
+              </span>
+            )}
           </div>
-        )}
-        <p className="btn-row">
-          <Link href={`/library/${slug}`} className="btn small">
-            Open book
-          </Link>{" "}
-          {questionCount > 0 && (
-            <Link href={`/quiz/${slug}`} className="btn small ghost">
-              Take quiz
-            </Link>
-          )}
-        </p>
-        {note && (
-          <p className="small pick-note">&ldquo;{note}&rdquo;</p>
-        )}
-      </div>
-    </div>
+          <div className="book-info">
+            <p className="small muted">
+              {author} · {classLabel}
+            </p>
+            <p>
+              {chips.map((chip) => (
+                <span key={chip} className="chip">
+                  {chip}
+                </span>
+              ))}
+              {isPdf && <span className="chip">PDF</span>}
+              <span className="chip amber">
+                {chapterCount} chapters · {questionCount} quiz questions
+              </span>
+            </p>
+            {typeof progressPct === "number" && (
+              <div style={{ margin: "8px 0" }}>
+                <div className="progress-bar">
+                  <div style={{ width: `${progressPct}%` }} />
+                </div>
+                <p className="small muted">{progressPct}% read</p>
+              </div>
+            )}
+            <p className="btn-row">
+              <Link href={`/library/${slug}`} className="btn small">
+                Open book
+              </Link>{" "}
+              {questionCount > 0 && (
+                <Link href={`/quiz/${slug}`} className="btn small ghost">
+                  Take quiz
+                </Link>
+              )}
+            </p>
+            {note && (
+              <p className="small pick-note">&ldquo;{note}&rdquo;</p>
+            )}
+          </div>
+        </div>
+      </CardContent>
+    </Card>
   );
 }
