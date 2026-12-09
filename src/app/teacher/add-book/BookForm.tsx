@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { upload } from "@vercel/blob/client";
 import NcertPicker, { type NcertBook } from "./NcertPicker";
 
 const LANGUAGES = ["Kannada", "Hindi", "English"];
@@ -28,6 +29,11 @@ function ncertChapters(book: NcertBook): { title: string; pdfUrl: string }[] {
   return out;
 }
 
+type ChapterUpload =
+  | { status: "uploading"; fileName: string }
+  | { status: "done"; fileName: string; blobUrl: string }
+  | { status: "error"; fileName: string; message: string };
+
 export default function BookForm() {
   const router = useRouter();
   const [source, setSource] = useState<"manual" | "ncert">("manual");
@@ -41,9 +47,14 @@ export default function BookForm() {
   const [chapters, setChapters] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  /** Per-chapter uploads, keyed by chapter index (0-based). A chapter
+   * with a finished upload opens in the 3D reader; one without it
+   * falls back to the NCERT link. */
+  const [uploads, setUploads] = useState<Record<number, ChapterUpload>>({});
 
   function selectNcert(book: NcertBook) {
     setNcert(book);
+    setUploads({});
     setTitle(book.title);
     setAuthor("NCERT");
     setLanguage(ncertLanguage(book.language_code));
@@ -52,6 +63,43 @@ export default function BookForm() {
     setDescription(
       `NCERT textbook — ${book.title}, Class ${book.class_level} ${book.subject} (${book.language}).`
     );
+  }
+
+  async function uploadChapter(index: number, file: File) {
+    if (file.type !== "application/pdf") {
+      setUploads((prev) => ({
+        ...prev,
+        [index]: {
+          status: "error",
+          fileName: file.name,
+          message: "Only PDF files are accepted.",
+        },
+      }));
+      return;
+    }
+    setUploads((prev) => ({
+      ...prev,
+      [index]: { status: "uploading", fileName: file.name },
+    }));
+    try {
+      const blob = await upload(file.name, file, {
+        access: "public",
+        handleUploadUrl: "/api/blob-upload",
+      });
+      setUploads((prev) => ({
+        ...prev,
+        [index]: { status: "done", fileName: file.name, blobUrl: blob.url },
+      }));
+    } catch {
+      setUploads((prev) => ({
+        ...prev,
+        [index]: {
+          status: "error",
+          fileName: file.name,
+          message: "Upload failed. Please try again.",
+        },
+      }));
+    }
   }
 
   async function submit(e: React.FormEvent) {
@@ -67,7 +115,16 @@ export default function BookForm() {
             subject,
             classNum,
             description,
-            pdfChapters: ncertChapters(ncert),
+            // Chapters the teacher uploaded open in the 3D reader;
+            // the rest keep the NCERT link.
+            pdfChapters: ncertChapters(ncert).map((c, i) => {
+              const up = uploads[i];
+              return {
+                title: c.title,
+                pdfUrl:
+                  up && up.status === "done" ? up.blobUrl : c.pdfUrl,
+              };
+            }),
           }
         : { title, author, language, subject, classNum, description, chapters };
     const res = await fetch("/api/teacher/books", {
@@ -84,6 +141,14 @@ export default function BookForm() {
     router.push("/teacher");
     router.refresh();
   }
+
+  const chapterList = ncert ? ncertChapters(ncert) : [];
+  const uploadedCount = chapterList.filter(
+    (c, i) => uploads[i]?.status === "done"
+  ).length;
+  const anyUploading = chapterList.some(
+    (c, i) => uploads[i]?.status === "uploading"
+  );
 
   return (
     <form onSubmit={submit}>
@@ -122,11 +187,84 @@ export default function BookForm() {
         <>
           <NcertPicker onSelect={selectNcert} selectedId={ncert?.external_id} />
           {ncert && (
-            <p className="small muted" style={{ marginTop: 12 }}>
-              {ncert.chapter_count} chapters will be imported from NCERT. Each
-              chapter opens as a PDF on NCERT&apos;s site. You can still edit
-              the details below before submitting.
-            </p>
+            <>
+              <p className="small muted" style={{ marginTop: 12 }}>
+                {ncert.chapter_count} chapters will be imported from NCERT.
+                Download each chapter PDF, then upload it here, and that
+                chapter opens in the 3D reader. Chapters you do not upload
+                still work, but they open as a PDF on NCERT&apos;s site.
+                You can still edit the details below before submitting.
+              </p>
+              <div style={{ marginTop: 16 }}>
+                <label style={{ display: "block", marginBottom: 8 }}>
+                  Chapter PDFs — download, then upload
+                </label>
+                <p className="small muted" style={{ margin: "0 0 12px" }}>
+                  {uploadedCount} of {chapterList.length} chapters uploaded
+                  for the 3D reader.
+                </p>
+                <div style={{ display: "grid", gap: 10 }}>
+                  {chapterList.map((c, i) => {
+                    const up = uploads[i];
+                    return (
+                      <div
+                        key={i}
+                        className="card"
+                        style={{ margin: 0, padding: 12 }}
+                      >
+                        <p style={{ margin: "0 0 6px" }}>
+                          <strong>{c.title}</strong>
+                        </p>
+                        <p style={{ margin: "0 0 8px" }}>
+                          <a
+                            href={c.pdfUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="btn small ghost"
+                          >
+                            Download PDF
+                          </a>
+                        </p>
+                        <label
+                          htmlFor={`chapter-file-${i}`}
+                          className="small muted"
+                          style={{ display: "block", marginBottom: 4 }}
+                        >
+                          Upload the downloaded PDF
+                        </label>
+                        <input
+                          id={`chapter-file-${i}`}
+                          className="input"
+                          type="file"
+                          accept="application/pdf"
+                          disabled={up?.status === "uploading"}
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            if (file) uploadChapter(i, file);
+                          }}
+                        />
+                        {up?.status === "uploading" && (
+                          <p className="small muted" style={{ margin: "6px 0 0" }}>
+                            Uploading {up.fileName}…
+                          </p>
+                        )}
+                        {up?.status === "done" && (
+                          <p className="small" style={{ margin: "6px 0 0" }}>
+                            Uploaded: {up.fileName} — this chapter will open in
+                            the 3D reader.
+                          </p>
+                        )}
+                        {up?.status === "error" && (
+                          <p className="small" style={{ margin: "6px 0 0", color: "var(--red, #c0392b)" }}>
+                            {up.message}
+                          </p>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </>
           )}
         </>
       )}
@@ -179,7 +317,7 @@ export default function BookForm() {
         <button
           className="btn"
           type="submit"
-          disabled={busy || (source === "ncert" && !ncert)}
+          disabled={busy || anyUploading || (source === "ncert" && !ncert)}
         >
           {busy ? "Saving…" : "Submit book for approval"}
         </button>

@@ -38,9 +38,10 @@ export async function POST(req: Request) {
     description?: string;
     chapters?: string;
     // NCERT import: chapters as PDF links instead of typed text.
-    // Each entry is one chapter; the reader opens the NCERT PDF
-    // in a new tab (the PDF proxy only serves this project's own
-    // Blob store, so NCERT PDFs can never go through it).
+    // Each entry is one chapter. A chapter is either an NCERT link
+    // (the reader shows it in the viewer) or a PDF the teacher
+    // downloaded from NCERT and uploaded here (the reader opens it
+    // in 3D, from this project's own Blob store).
     pdfChapters?: { title?: string; pdfUrl?: string }[];
   };
   try {
@@ -56,22 +57,36 @@ export async function POST(req: Request) {
   const classNum = Number(body.classNum);
   const description = (body.description ?? "").trim();
   const chapters = parseChapters(body.chapters ?? "");
-  // NCERT import: chapters as {title, pdfUrl} pairs. Only NCERT
-  // (ncert.nic.in) PDF links are accepted here, so a teacher cannot
-  // smuggle an arbitrary URL into the reader through this field.
+  // NCERT import: chapters as {title, pdfUrl} pairs. A chapter URL
+  // is either an NCERT (ncert.nic.in) PDF link or a PDF in this
+  // project's own Blob store, uploaded by the teacher. Only those
+  // two are accepted, so a teacher cannot smuggle an arbitrary URL
+  // into the reader through this field.
   const pdfChapters = Array.isArray(body.pdfChapters)
     ? body.pdfChapters
         .map((c) => ({
           title: (c?.title ?? "").trim(),
           pdfUrl: (c?.pdfUrl ?? "").trim(),
         }))
-        .filter(
-          (c) =>
-            c.title &&
+        .filter((c) => {
+          if (!c.title) return false;
+          if (
             /^https:\/\/ncert\.nic\.in\/textbook\/pdf\/[^/]+\.pdf$/i.test(
               c.pdfUrl
             )
-        )
+          )
+            return true;
+          try {
+            const u = new URL(c.pdfUrl);
+            return (
+              u.protocol === "https:" &&
+              u.hostname.endsWith(".public.blob.vercel-storage.com") &&
+              u.pathname.toLowerCase().endsWith(".pdf")
+            );
+          } catch {
+            return false;
+          }
+        })
     : [];
 
   if (!title || !author || !language || !subject || !description) {
