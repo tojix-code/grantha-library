@@ -271,7 +271,7 @@ h3 { font-size: 1.15rem; }
 p { margin: 0.4rem 0; }
 
 /* ---- shell ---- */
-.container { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+.container { max-width: 1440px; margin: 0 auto; padding: 0 20px; }
 .site-header {
   background: var(--header-bg);
   color: #fff;
