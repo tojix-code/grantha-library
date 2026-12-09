@@ -23,13 +23,11 @@ export const Card = React.memo(
           alt={card.title}
           className="object-cover absolute inset-0"
         />
-        <div
-          className={cn(
-            "absolute inset-0 bg-black/50 flex items-end py-8 px-4 transition-opacity duration-300",
-            hovered === index ? "opacity-100" : "opacity-0"
-          )}
-        >
-          <div className="text-xl md:text-2xl font-medium bg-clip-text text-transparent bg-gradient-to-b from-neutral-50 to-neutral-200">
+        {/* Title is always visible: on touch devices there is no hover,
+            so a hover-only title left the books nameless. A dark gradient
+            keeps the text readable over any photo. */}
+        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent px-4 pb-4 pt-10">
+          <div className="text-lg md:text-xl font-medium text-white">
             {card.title}
           </div>
         </div>
@@ -70,7 +68,7 @@ export function FocusCards({ cards }: { cards: Card[] }) {
   const [hovered, setHovered] = useState<number | null>(null);
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-10 max-w-5xl mx-auto md:px-8 w-full">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 w-full">
       {cards.map((card, index) => (
         <Card
           key={card.title}
