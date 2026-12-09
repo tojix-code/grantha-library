@@ -4,21 +4,7 @@ import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import ReaderChapter from "@/components/ReaderChapter";
 import PdfReaderChapter from "@/components/PdfReaderChapter";
-import ExternalPdfChapter from "@/components/ExternalPdfChapter";
 import ReaderNotes from "@/components/ReaderNotes";
-
-/** An NCERT chapter PDF lives on ncert.nic.in, not in this project's
- * Blob store, so it cannot go through the PDF proxy or the 3D reader.
- * Those chapters open on NCERT's site instead. */
-function isExternalPdf(url: string): boolean {
-  if (!/^https?:\/\//i.test(url)) return false;
-  try {
-    const host = new URL(url).hostname.toLowerCase();
-    return !host.endsWith(".public.blob.vercel-storage.com");
-  } catch {
-    return false;
-  }
-}
 
 
 export default async function ReaderPage({
@@ -78,31 +64,17 @@ export default async function ReaderPage({
       ) : (
         <>
           {chapter.pdfUrl ? (
-            isExternalPdf(chapter.pdfUrl) ? (
-              <ExternalPdfChapter
-                bookSlug={slug}
-                bookTitle={book.title}
-                chapterTitle={chapter.title}
-                chapterLabel={`Chapter ${chapterIndex + 1} of ${book.chapters.length}`}
-                pdfUrl={chapter.pdfUrl}
-                chapterIndex={chapterIndex}
-                alreadyRead={alreadyRead}
-                prev={prev}
-                next={next}
-              />
-            ) : (
-              <PdfReaderChapter
-                bookSlug={slug}
-                bookTitle={book.title}
-                chapterTitle={chapter.title}
-                chapterLabel={`Chapter ${chapterIndex + 1} of ${book.chapters.length}`}
-                pdfUrl={chapter.pdfUrl}
-                chapterIndex={chapterIndex}
-                alreadyRead={alreadyRead}
-                prev={prev}
-                next={next}
-              />
-            )
+            <PdfReaderChapter
+              bookSlug={slug}
+              bookTitle={book.title}
+              chapterTitle={chapter.title}
+              chapterLabel={`Chapter ${chapterIndex + 1} of ${book.chapters.length}`}
+              pdfUrl={chapter.pdfUrl}
+              chapterIndex={chapterIndex}
+              alreadyRead={alreadyRead}
+              prev={prev}
+              next={next}
+            />
           ) : (
             <ReaderChapter
               bookSlug={slug}

@@ -1,20 +1,21 @@
-// Same-origin proxy for teacher-uploaded chapter PDFs that the browser
-// cannot fetch directly (no CORS headers). This is NOT an open proxy:
+// Same-origin proxy for chapter PDFs that the browser cannot fetch
+// directly (no CORS headers). This is NOT an open proxy:
 //
 //  1. Only a signed-in user may use it (401 otherwise).
 //  2. The requested URL must be the pdfUrl of a chapter in this
 //     project's own database (404 otherwise) — so only PDFs a teacher
-//     actually uploaded through the app can be served.
+//     actually added through the app can be served.
 //  3. That chapter's book must be APPROVED, unless the requester is
 //     the book's owning teacher or an admin, who may preview a book
 //     still waiting for approval (403 otherwise). A student is refused
 //     for a pending book.
-//  4. Only this project's own Vercel Blob store (grantha-pdfs) is
-//     allowed — no other Blob store, and no other host.
-//
-// NCERT serving was removed: the three NCERT books were deleted from
-// the database on 1 Dec 2026 (see prisma/remove-ncert-books.ts), so no
-// ncert.nic.in URL can pass the database lookup any more.
+//  4. Only two hosts are allowed: this project's own Vercel Blob
+//     store (grantha-pdfs), and ncert.nic.in for NCERT textbook
+//     chapters imported through the teacher NCERT picker. The
+//     database lookup is the real gate — a teacher can only put an
+//     NCERT URL into the database by importing a book from the
+//     catalogue, so no other host and no arbitrary URL can be
+//     reached through here.
 //
 // The PDF bytes stay where they are — nothing is copied or stored
 // here — and the response is cached only briefly, so a deleted or
@@ -33,6 +34,10 @@ const BLOB_HOSTS = new Set([
   "yoammm7mn6vn8lwr.public.blob.vercel-storage.com",
   "store_yoammm7mn6vn8lwr.public.blob.vercel-storage.com",
 ]);
+
+// NCERT's own site, for textbook chapters imported through the
+// teacher NCERT picker. Only exact chapter PDF paths are allowed.
+const NCERT_HOST = "ncert.nic.in";
 
 export async function GET(request: Request) {
   // 1. Only a signed-in user may fetch a PDF through this proxy.
@@ -54,16 +59,22 @@ export async function GET(request: Request) {
     return Response.json({ error: "Bad url" }, { status: 400 });
   }
 
-  // 4. Only PDFs in this project's own Blob store, grantha-pdfs.
+  // 4. Only PDFs in this project's own Blob store, grantha-pdfs,
+  // or NCERT textbook chapter PDFs imported through the app.
   // The database lookup below is the real gate; this pin stops the
-  // proxy being pointed at any other Blob store at all.
+  // proxy being pointed at any other host at all.
+  const host = target.hostname.toLowerCase();
   const isOwnBlobPdf =
     target.protocol === "https:" &&
-    BLOB_HOSTS.has(target.hostname.toLowerCase()) &&
+    BLOB_HOSTS.has(host) &&
     target.pathname.toLowerCase().endsWith(".pdf");
-  if (!isOwnBlobPdf) {
+  const isNcertPdf =
+    target.protocol === "https:" &&
+    host === NCERT_HOST &&
+    /^\/textbook\/pdf\/[^/]+\.pdf$/i.test(target.pathname);
+  if (!isOwnBlobPdf && !isNcertPdf) {
     return Response.json(
-      { error: "Only PDFs from this project's own store are allowed" },
+      { error: "Only PDFs from this project's own store or NCERT are allowed" },
       { status: 400 }
     );
   }
