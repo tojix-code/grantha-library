@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import { getCurrentUser } from "@/lib/auth";
 import BookCard, { coverPhotoFor } from "@/components/BookCard";
 import { FocusCards } from "@/components/ui/focus-cards";
 import { HoverEffect } from "@/components/ui/card-hover-effect";
@@ -56,6 +57,7 @@ function Icon({
 }
 
 export default async function HomePage() {
+  const currentUser = await getCurrentUser();
   let bookCount = 16;
   let questionCount = 83;
   let videoCount = 8;
@@ -158,7 +160,11 @@ export default async function HomePage() {
     <div>
       <div className="card hero">
         <div className="hero-text">
-          <h1 style={{ fontSize: "2rem" }}>Grantha Library</h1>
+          <h1 style={{ fontSize: "2rem" }}>
+            {currentUser
+              ? `Welcome back, ${currentUser.name.split(" ")[0]}`
+              : "Grantha Library"}
+          </h1>
           <p style={{ fontSize: "1.1rem" }}>
             Digital Library and Knowledge Sharing Platform for Government
             Schools
@@ -169,16 +175,33 @@ export default async function HomePage() {
             across schools, and admins see what is being read.
           </p>
           <p>
-            <Link href="/login" className="btn amber">
-              Log in to start reading
-            </Link>{" "}
-            <Link
-              href="/register"
-              className="btn ghost"
-              style={{ color: "#fff", borderColor: "#fff" }}
-            >
-              Create an account
-            </Link>
+            {currentUser ? (
+              <>
+                <Link href="/dashboard" className="btn amber">
+                  Go to Dashboard
+                </Link>{" "}
+                <Link
+                  href="/library"
+                  className="btn ghost"
+                  style={{ color: "#fff", borderColor: "#fff" }}
+                >
+                  Browse the Library
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link href="/login" className="btn amber">
+                  Log in to start reading
+                </Link>{" "}
+                <Link
+                  href="/register"
+                  className="btn ghost"
+                  style={{ color: "#fff", borderColor: "#fff" }}
+                >
+                  Create an account
+                </Link>
+              </>
+            )}
           </p>
         </div>
         <img
