@@ -830,11 +830,12 @@ label { display: block; font-weight: 600; margin: 12px 0 4px; }
 }
 .book3d-hint { text-align: center; color: var(--muted-text); font-size: 0.85rem; margin-top: 8px; }
 /* Full screen reading: the reader takes over the screen with a clean
-   background, so the book is all there is to look at. The Minimise
-   button sits at the top so it is easy to find and come back. */
+   background, so the book is all there is to look at. Padding is kept
+   small so the book can grow as large as the screen allows. The
+   Minimise button sits at the top so it is easy to find and come back. */
 .reader-fullscreen:fullscreen {
   background: var(--bg);
-  padding: 20px 16px;
+  padding: 12px 8px;
   overflow-y: auto;
   box-sizing: border-box;
 }

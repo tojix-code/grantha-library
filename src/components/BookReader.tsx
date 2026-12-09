@@ -16,6 +16,10 @@ const PAGE_H = 600;
 const RATIO = PAGE_W / PAGE_H;
 const MIN_W = 200;
 const MAX_W = 480;
+/* In full screen the book is allowed to grow much wider, so it fills
+   the screen instead of staying at the normal size. */
+const FULLSCREEN_MAX_W = 1000;
+const FULLSCREEN_MAX_H = 1600;
 
 /** Padding of a flip page; must match .flip-page in globals.css. */
 function pagePadding(): { x: number; y: number } {
@@ -25,10 +29,10 @@ function pagePadding(): { x: number; y: number } {
 type Geometry = { portrait: boolean; pageWidth: number; pageHeight: number };
 
 /** Mirror of StPageFlip's stretch-mode size math (Render.calculateBoundsRect). */
-function computeGeometry(blockWidth: number): Geometry {
+function computeGeometry(blockWidth: number, maxWidth: number): Geometry {
   const portrait = blockWidth < MIN_W * 2;
   let pageWidth = portrait ? blockWidth : blockWidth / 2;
-  if (pageWidth > MAX_W) pageWidth = MAX_W;
+  if (pageWidth > maxWidth) pageWidth = maxWidth;
   const pageHeight = pageWidth / RATIO;
   return { portrait, pageWidth, pageHeight };
 }
@@ -208,7 +212,8 @@ export default function BookReader({
     const host = hostRef.current;
     const measurer = measurerRef.current;
     if (!host || !measurer) return;
-    const g = computeGeometry(host.clientWidth);
+    const maxW = isFullscreen ? FULLSCREEN_MAX_W : MAX_W;
+    const g = computeGeometry(host.clientWidth, maxW);
     const pad = pagePadding();
     const contentWidth = Math.max(160, g.pageWidth - pad.x * 2);
     const contentHeight = Math.max(160, g.pageHeight - pad.y * 2);
@@ -226,7 +231,7 @@ export default function BookReader({
     setPortrait(g.portrait);
     setPages(next);
     setMeasured(true);
-  }, []);
+  }, [isFullscreen]);
 
   // First pagination, before paint. The chapter is fixed for this mount
   // (ReaderChapter keys BookReader by chapter), so this runs once.
@@ -234,7 +239,10 @@ export default function BookReader({
     paginate();
   }, [paragraphsKey, paginate]);
 
-  // Build the flip book once the pages are rendered.
+  // Build the flip book once the pages are rendered. It is rebuilt
+  // when full screen changes, with wider caps so the book grows to
+  // fill the screen instead of staying at the normal size. The
+  // current page is kept across the rebuild.
   useLayoutEffect(() => {
     if (!measured || pages.length === 0) return;
     const host = hostRef.current;
@@ -248,9 +256,9 @@ export default function BookReader({
       height: PAGE_H,
       size: "stretch",
       minWidth: MIN_W,
-      maxWidth: MAX_W,
+      maxWidth: isFullscreen ? FULLSCREEN_MAX_W : MAX_W,
       minHeight: 280,
-      maxHeight: PAGE_H,
+      maxHeight: isFullscreen ? FULLSCREEN_MAX_H : PAGE_H,
       drawShadow: true,
       flippingTime: 700,
       usePortrait: true,
@@ -272,10 +280,11 @@ export default function BookReader({
     pf.loadFromHTML(items);
     pfRef.current = pf;
     return () => {
+      startPageRef.current = pageRef.current;
       pfRef.current = null;
       teardown(pf);
     };
-  }, [measured, pages]);
+  }, [measured, pages, isFullscreen]);
 
   // Re-paginate when the width changes (resize / rotate). The book is torn
   // down first so React can reconcile the page divs safely.
@@ -287,7 +296,8 @@ export default function BookReader({
         const host = hostRef.current;
         const pf = pfRef.current;
         if (!host || !pf) return;
-        const g = computeGeometry(host.clientWidth);
+        const maxW = isFullscreen ? FULLSCREEN_MAX_W : MAX_W;
+        const g = computeGeometry(host.clientWidth, maxW);
         if (geometryRef.current && sameGeometry(g, geometryRef.current)) return;
         startPageRef.current = pageRef.current;
         teardown(pf);
@@ -300,7 +310,7 @@ export default function BookReader({
       window.removeEventListener("resize", onResize);
       clearTimeout(t);
     };
-  }, [paginate]);
+  }, [paginate, isFullscreen]);
 
   // Keyboard: arrows turn the page.
   useEffect(() => {

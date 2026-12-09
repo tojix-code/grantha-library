@@ -17,6 +17,11 @@ pdfjsLib.GlobalWorkerOptions.workerSrc =
 const PAGE_W = 480;
 const MIN_W = 200;
 const MAX_W = 480;
+/* In full screen the book is allowed to grow much wider, so it fills
+   the screen instead of staying at the normal size. The rendered page
+   images are 960px wide, so they stay crisp up to this size. */
+const FULLSCREEN_MAX_W = 1000;
+const FULLSCREEN_MAX_H = 1600;
 const RENDER_SCALE = 2; // canvas pixels per design pixel, for crisp text
 
 type Geometry = { portrait: boolean; pageWidth: number; pageHeight: number };
@@ -206,7 +211,10 @@ export default function PdfBookReader({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pdfUrl]);
 
-  // Build the flip book once the first spread is rendered.
+  // Build the flip book once the first spread is rendered. It is
+  // rebuilt when full screen changes, with wider caps so the book
+  // grows to fill the screen instead of staying at the normal size.
+  // The current page is kept across the rebuild.
   useLayoutEffect(() => {
     if (!ready || numPages === 0) return;
     const host = hostRef.current;
@@ -220,9 +228,9 @@ export default function PdfBookReader({
       height: pageHeight,
       size: "stretch",
       minWidth: MIN_W,
-      maxWidth: MAX_W,
+      maxWidth: isFullscreen ? FULLSCREEN_MAX_W : MAX_W,
       minHeight: 280,
-      maxHeight: pageHeight,
+      maxHeight: isFullscreen ? FULLSCREEN_MAX_H : pageHeight,
       drawShadow: true,
       flippingTime: 700,
       usePortrait: true,
@@ -254,10 +262,11 @@ export default function PdfBookReader({
     geometryRef.current = g;
     setPortrait(g.portrait);
     return () => {
+      startPageRef.current = pageRef.current;
       pfRef.current = null;
       teardown(pf);
     };
-  }, [ready, numPages, pageHeight, resumeKey]);
+  }, [ready, numPages, pageHeight, resumeKey, isFullscreen]);
 
   // Keep the portrait/landscape label right when the width changes.
   // The page images are CSS-scaled, so no re-render is needed on resize.
