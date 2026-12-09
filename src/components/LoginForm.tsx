@@ -45,7 +45,7 @@ export default function LoginForm({ googleEnabled }: { googleEnabled: boolean })
   }
 
   return (
-    <div className="flex w-full items-center justify-center bg-muted p-6 md:p-10">
+    <div className="flex min-h-[70vh] w-full items-center justify-center p-6 md:p-10">
       <div className="w-full max-w-sm">
         <div className="mb-6 flex flex-col items-center gap-2 text-center">
           <Link href="/" className="flex items-center gap-2 text-lg font-semibold">
