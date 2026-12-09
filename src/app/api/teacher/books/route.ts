@@ -37,6 +37,11 @@ export async function POST(req: Request) {
     classNum?: number;
     description?: string;
     chapters?: string;
+    // NCERT import: chapters as PDF links instead of typed text.
+    // Each entry is one chapter; the reader opens the NCERT PDF
+    // in a new tab (the PDF proxy only serves this project's own
+    // Blob store, so NCERT PDFs can never go through it).
+    pdfChapters?: { title?: string; pdfUrl?: string }[];
   };
   try {
     body = await req.json();
@@ -51,6 +56,23 @@ export async function POST(req: Request) {
   const classNum = Number(body.classNum);
   const description = (body.description ?? "").trim();
   const chapters = parseChapters(body.chapters ?? "");
+  // NCERT import: chapters as {title, pdfUrl} pairs. Only NCERT
+  // (ncert.nic.in) PDF links are accepted here, so a teacher cannot
+  // smuggle an arbitrary URL into the reader through this field.
+  const pdfChapters = Array.isArray(body.pdfChapters)
+    ? body.pdfChapters
+        .map((c) => ({
+          title: (c?.title ?? "").trim(),
+          pdfUrl: (c?.pdfUrl ?? "").trim(),
+        }))
+        .filter(
+          (c) =>
+            c.title &&
+            /^https:\/\/ncert\.nic\.in\/textbook\/pdf\/[^/]+\.pdf$/i.test(
+              c.pdfUrl
+            )
+        )
+    : [];
 
   if (!title || !author || !language || !subject || !description) {
     return NextResponse.json({ error: "Title, author, language, subject and description are required." }, { status: 400 });
@@ -58,7 +80,7 @@ export async function POST(req: Request) {
   if (!Number.isInteger(classNum) || classNum < 6 || classNum > 12) {
     return NextResponse.json({ error: "Class must be from 6 to 12." }, { status: 400 });
   }
-  if (chapters.length === 0) {
+  if (pdfChapters.length === 0 && chapters.length === 0) {
     return NextResponse.json({ error: "Add at least one chapter." }, { status: 400 });
   }
 
@@ -84,7 +106,15 @@ export async function POST(req: Request) {
       status: "PENDING",
       createdById: user.id,
       chapters: {
-        create: chapters.map((c, i) => ({ index: i, title: c.title, paragraphs: c.paragraphs })),
+        create:
+          pdfChapters.length > 0
+            ? pdfChapters.map((c, i) => ({
+                index: i,
+                title: c.title,
+                paragraphs: [],
+                pdfUrl: c.pdfUrl,
+              }))
+            : chapters.map((c, i) => ({ index: i, title: c.title, paragraphs: c.paragraphs })),
       },
     },
     select: { id: true, slug: true, title: true, status: true },
