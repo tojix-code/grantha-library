@@ -203,6 +203,22 @@ export default function BookForm() {
                   {uploadedCount} of {chapterList.length} chapters uploaded
                   for the 3D reader.
                 </p>
+                {ncert.full_book_zip_url && (
+                  <p style={{ margin: "0 0 12px" }}>
+                    <a
+                      href={ncert.full_book_zip_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn small"
+                    >
+                      Download full book (ZIP)
+                    </a>{" "}
+                    <span className="small muted">
+                      One file with all {ncert.chapter_count} chapters.
+                      Extract it, then upload the chapter PDFs below.
+                    </span>
+                  </p>
+                )}
                 <div style={{ display: "grid", gap: 10 }}>
                   {chapterList.map((c, i) => {
                     const up = uploads[i];
