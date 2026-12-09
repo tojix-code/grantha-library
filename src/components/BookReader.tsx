@@ -16,10 +16,22 @@ const PAGE_H = 600;
 const RATIO = PAGE_W / PAGE_H;
 const MIN_W = 200;
 const MAX_W = 480;
-/* In full screen the book is allowed to grow much wider, so it fills
-   the screen instead of staying at the normal size. */
-const FULLSCREEN_MAX_W = 1000;
-const FULLSCREEN_MAX_H = 1600;
+/* Space the reader chrome takes in full screen (Minimise button,
+   controls, progress bar, hint and padding), so the book can be
+   sized to fit what is left of the screen. */
+const FULLSCREEN_CHROME_PX = 170;
+
+/** The widest a page can be in full screen while still fitting the
+ * screen height. A page is capped by both the screen width and the
+ * screen height, so the whole book fits on screen. */
+function fullscreenMaxWidth(blockWidth: number): number {
+  const availH = Math.max(300, window.innerHeight - FULLSCREEN_CHROME_PX);
+  const portraitMode = blockWidth < MIN_W * 2;
+  const fitW = portraitMode
+    ? Math.min(blockWidth, availH * RATIO)
+    : Math.min(blockWidth / 2, availH * RATIO);
+  return Math.max(MIN_W, Math.floor(fitW));
+}
 
 /** Padding of a flip page; must match .flip-page in globals.css. */
 function pagePadding(): { x: number; y: number } {
@@ -212,7 +224,9 @@ export default function BookReader({
     const host = hostRef.current;
     const measurer = measurerRef.current;
     if (!host || !measurer) return;
-    const maxW = isFullscreen ? FULLSCREEN_MAX_W : MAX_W;
+    const maxW = isFullscreen
+      ? fullscreenMaxWidth(host.clientWidth)
+      : MAX_W;
     const g = computeGeometry(host.clientWidth, maxW);
     const pad = pagePadding();
     const contentWidth = Math.max(160, g.pageWidth - pad.x * 2);
@@ -251,14 +265,17 @@ export default function BookReader({
     if (!host.isConnected) root.appendChild(host);
     const items = Array.from(host.querySelectorAll<HTMLElement>(".flip-page"));
     if (items.length === 0) return;
+    const maxW = isFullscreen
+      ? fullscreenMaxWidth(host.clientWidth)
+      : MAX_W;
     const pf = new PageFlip(host, {
       width: PAGE_W,
       height: PAGE_H,
       size: "stretch",
       minWidth: MIN_W,
-      maxWidth: isFullscreen ? FULLSCREEN_MAX_W : MAX_W,
+      maxWidth: maxW,
       minHeight: 280,
-      maxHeight: isFullscreen ? FULLSCREEN_MAX_H : PAGE_H,
+      maxHeight: isFullscreen ? Math.floor(maxW / RATIO) : PAGE_H,
       drawShadow: true,
       flippingTime: 700,
       usePortrait: true,
@@ -296,7 +313,9 @@ export default function BookReader({
         const host = hostRef.current;
         const pf = pfRef.current;
         if (!host || !pf) return;
-        const maxW = isFullscreen ? FULLSCREEN_MAX_W : MAX_W;
+        const maxW = isFullscreen
+          ? fullscreenMaxWidth(host.clientWidth)
+          : MAX_W;
         const g = computeGeometry(host.clientWidth, maxW);
         if (geometryRef.current && sameGeometry(g, geometryRef.current)) return;
         startPageRef.current = pageRef.current;

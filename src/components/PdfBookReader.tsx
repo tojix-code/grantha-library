@@ -17,11 +17,10 @@ pdfjsLib.GlobalWorkerOptions.workerSrc =
 const PAGE_W = 480;
 const MIN_W = 200;
 const MAX_W = 480;
-/* In full screen the book is allowed to grow much wider, so it fills
-   the screen instead of staying at the normal size. The rendered page
-   images are 960px wide, so they stay crisp up to this size. */
-const FULLSCREEN_MAX_W = 1000;
-const FULLSCREEN_MAX_H = 1600;
+/* Space the reader chrome takes in full screen (Minimise button,
+   controls, progress bar, hint and padding), so the book can be
+   sized to fit what is left of the screen. */
+const FULLSCREEN_CHROME_PX = 170;
 const RENDER_SCALE = 2; // canvas pixels per design pixel, for crisp text
 
 type Geometry = { portrait: boolean; pageWidth: number; pageHeight: number };
@@ -212,9 +211,11 @@ export default function PdfBookReader({
   }, [pdfUrl]);
 
   // Build the flip book once the first spread is rendered. It is
-  // rebuilt when full screen changes, with wider caps so the book
-  // grows to fill the screen instead of staying at the normal size.
-  // The current page is kept across the rebuild.
+  // rebuilt when full screen changes. In full screen the book grows,
+  // but only as far as the screen allows: the page width is capped
+  // by both the screen width and the screen height, so the whole
+  // book fits on screen instead of overflowing it. The current page
+  // is kept across the rebuild.
   useLayoutEffect(() => {
     if (!ready || numPages === 0) return;
     const host = hostRef.current;
@@ -223,14 +224,30 @@ export default function PdfBookReader({
     if (!host.isConnected) root.appendChild(host);
     const items = Array.from(host.querySelectorAll<HTMLElement>(".flip-page"));
     if (items.length === 0) return;
+    let maxW = MAX_W;
+    let maxH = pageHeight;
+    if (isFullscreen) {
+      const ratio = ratioRef.current;
+      const blockW = host.clientWidth;
+      const availH = Math.max(
+        300,
+        window.innerHeight - FULLSCREEN_CHROME_PX
+      );
+      const portraitMode = blockW < MIN_W * 2;
+      const fitW = portraitMode
+        ? Math.min(blockW, availH * ratio)
+        : Math.min(blockW / 2, availH * ratio);
+      maxW = Math.max(MIN_W, Math.floor(fitW));
+      maxH = Math.floor(maxW / ratio);
+    }
     const pf = new PageFlip(host, {
       width: PAGE_W,
       height: pageHeight,
       size: "stretch",
       minWidth: MIN_W,
-      maxWidth: isFullscreen ? FULLSCREEN_MAX_W : MAX_W,
+      maxWidth: maxW,
       minHeight: 280,
-      maxHeight: isFullscreen ? FULLSCREEN_MAX_H : pageHeight,
+      maxHeight: maxH,
       drawShadow: true,
       flippingTime: 700,
       usePortrait: true,
