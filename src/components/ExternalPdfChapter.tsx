@@ -6,10 +6,11 @@ import MarkReadButton from "./MarkReadButton";
 /**
  * The reader for an NCERT chapter hosted on ncert.nic.in. The PDF
  * cannot go through the app's proxy or the 3D reader, because the
- * server cannot reach NCERT at all, so the chapter is shown here in
- * the page with the browser's own PDF viewer instead of a new tab.
- * If NCERT ever blocks framing, the link below it still opens the
- * PDF on NCERT's site.
+ * server cannot reach NCERT at all, and NCERT refuses to be shown
+ * in a frame directly. So the chapter is shown here in the page
+ * through Google's document viewer, which fetches the PDF itself
+ * and renders it. If that ever fails, the link below it still opens
+ * the PDF on NCERT's site.
  */
 export default function ExternalPdfChapter({
   bookSlug,
@@ -42,7 +43,7 @@ export default function ExternalPdfChapter({
       </div>
       <h1>{chapterTitle}</h1>
       <iframe
-        src={pdfUrl}
+        src={`https://docs.google.com/viewer?url=${encodeURIComponent(pdfUrl)}&embedded=true`}
         title={chapterTitle}
         style={{
           width: "100%",
