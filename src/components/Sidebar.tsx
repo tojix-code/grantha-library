@@ -21,6 +21,7 @@ import {
 import { authClient } from "@/lib/auth-client";
 import { BookMark } from "./HeaderClient";
 import type { HeaderMe } from "./HeaderClient";
+import type { Qotd } from "@/lib/qotd";
 import ThemeToggle from "./ThemeToggle";
 import {
   Sidebar as ShadcnSidebar,
@@ -36,7 +37,13 @@ import {
 
 type NavItem = { href: string; label: string; icon: React.ReactNode };
 
-export default function Sidebar({ me }: { me: Exclude<HeaderMe, null> }) {
+export default function Sidebar({
+  me,
+  qotd,
+}: {
+  me: Exclude<HeaderMe, null>;
+  qotd?: Qotd | null;
+}) {
   const pathname = usePathname();
 
   async function logout() {
@@ -96,6 +103,26 @@ export default function Sidebar({ me }: { me: Exclude<HeaderMe, null> }) {
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
+        {qotd && (
+          <SidebarGroup className="group-data-[collapsible=icon]:hidden">
+            <SidebarGroupContent>
+              <div className="rounded-lg border bg-card p-3">
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                  Question of the Day
+                </p>
+                <p className="mt-1.5 text-sm font-medium leading-snug">
+                  {qotd.question}
+                </p>
+                <Link
+                  href="/dashboard"
+                  className="mt-2 inline-block text-sm font-medium text-primary underline-offset-4 hover:underline"
+                >
+                  Answer on Dashboard
+                </Link>
+              </div>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
       </SidebarContent>
       <SidebarFooter>
         <div className="sidebar-user">

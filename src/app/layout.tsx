@@ -13,6 +13,7 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { getCurrentUser } from "@/lib/auth";
+import { getQuestionOfTheDay, type Qotd } from "@/lib/qotd";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -59,6 +60,16 @@ export default async function RootLayout({
   const me = user
     ? { id: user.id, name: user.name, role: user.role, points: user.points }
     : null;
+  // Question of the Day for the sidebar card (logged-in pages only).
+  // A failure here must not break the layout, so it falls back to null.
+  let qotd: Qotd | null = null;
+  if (me) {
+    try {
+      qotd = await getQuestionOfTheDay();
+    } catch {
+      qotd = null;
+    }
+  }
   return (
     <html lang="en">
       <body className={inter.variable}>
@@ -66,7 +77,7 @@ export default async function RootLayout({
           <TooltipProvider>
             {me ? (
               <SidebarProvider>
-                <Sidebar me={me} />
+                <Sidebar me={me} qotd={qotd} />
                 <SidebarInset>
                   {/* Sticky top bar: on mobile the trigger opens the nav
                       as a Sheet; on desktop it collapses the sidebar to
