@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
+import ThemeToggle from "./ThemeToggle";
 
 export type HeaderMe = {
   id: string;
@@ -65,6 +66,7 @@ export default function HeaderClient({ me }: { me: HeaderMe }) {
           )}
         </nav>
         <div className="header-user">
+          <ThemeToggle />
           {me ? (
             <>
               <span className="avatar" aria-hidden="true">

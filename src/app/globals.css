@@ -425,6 +425,10 @@ main { padding: 24px 0 48px; }
   cursor: pointer;
 }
 .theme-toggle:hover { color: var(--ink); background: var(--teal-light); }
+/* The public header is dark in both themes, so the toggle needs light
+   text and border there instead of the muted theme colours. */
+.site-header .theme-toggle { color: rgba(255, 255, 255, 0.85); border-color: rgba(255, 255, 255, 0.35); }
+.site-header .theme-toggle:hover { color: #fff; background: rgba(255, 255, 255, 0.14); }
 
 /* ---- components ---- */
 .card {
