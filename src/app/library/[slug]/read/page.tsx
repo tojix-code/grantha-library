@@ -37,7 +37,13 @@ export default async function ReaderPage({
     where: { slug },
     include: { chapters: { orderBy: { index: "asc" } } },
   });
-  if (!book || book.status !== "APPROVED") notFound();
+  // Same preview rule as the book page: an admin or the teacher who
+  // added the book can open the reader while it is still pending.
+  const canPreview =
+    book?.status === "APPROVED" ||
+    user.role === "ADMIN" ||
+    book?.createdById === user.id;
+  if (!book || !canPreview) notFound();
 
   const requested = sp.chapter ? parseInt(sp.chapter, 10) : 0;
   const chapterIndex = Number.isNaN(requested)

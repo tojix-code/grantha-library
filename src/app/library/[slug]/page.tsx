@@ -32,7 +32,14 @@ export default async function BookDetailPage({
       _count: { select: { questions: true } },
     },
   });
-  if (!book || book.status !== "APPROVED") notFound();
+  // Anyone can open an approved book. A pending or rejected book can
+  // also be previewed by an admin or by the teacher who added it, so
+  // they can check it before approval instead of hitting a 404.
+  const canPreview =
+    book?.status === "APPROVED" ||
+    user?.role === "ADMIN" ||
+    (user != null && book?.createdById === user.id);
+  if (!book || !canPreview) notFound();
 
   const [progress, notes, bookmarked] = user
     ? await Promise.all([
@@ -61,6 +68,12 @@ export default async function BookDetailPage({
       <p>
         <Link href="/library">← Back to the library</Link>
       </p>
+      {book.status !== "APPROVED" && (
+        <p className="card" style={{ background: "var(--accent)", fontWeight: 600 }}>
+          Preview: this book is {book.status.toLowerCase()} and awaiting admin
+          approval. Students cannot see it yet.
+        </p>
+      )}
       <div className="card">
         <div className={`book-cover ${COVER_CLASS[book.cover] ?? "cover-teal"}`}>
           {book.glyph}
