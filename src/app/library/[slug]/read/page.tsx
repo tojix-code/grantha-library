@@ -108,6 +108,7 @@ export default async function ReaderPage({
                 alreadyRead={alreadyRead}
                 prev={prev}
                 next={next}
+                source={book.author}
               />
             )
           ) : (

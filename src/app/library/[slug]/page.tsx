@@ -87,7 +87,13 @@ export default async function BookDetailPage({
           <span className="chip">{book.subject}</span>
           <span className="chip">{book.classLabel}</span>
           {book.chapters.some((c) => c.pdfUrl) && (
-            <span className="chip">Real NCERT PDF</span>
+            <span className="chip">
+              {book.author === "NCERT"
+                ? "Real NCERT PDF"
+                : book.author === "KTBS"
+                  ? "Real KTBS PDF"
+                  : "Real PDF"}
+            </span>
           )}
           <span className="chip amber">
             {book.chapters.length} chapters · {book._count.questions} quiz

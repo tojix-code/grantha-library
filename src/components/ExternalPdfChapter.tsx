@@ -4,14 +4,26 @@ import Link from "next/link";
 import MarkReadButton from "./MarkReadButton";
 
 /**
- * The reader for an NCERT chapter hosted on ncert.nic.in. The PDF
- * cannot go through the app's proxy or the 3D reader, because the
- * server cannot reach NCERT at all, and NCERT refuses to be shown
- * in a frame directly. So the chapter is shown here in the page
- * through Google's document viewer, which fetches the PDF itself
- * and renders it. If that ever fails, the link below it still opens
- * the PDF on NCERT's site.
+ * The reader for a chapter hosted outside this project — an NCERT
+ * chapter on ncert.nic.in, or a KTBS book on
+ * textbooks.karnataka.gov.in. The PDF cannot go through the app's
+ * proxy or the 3D reader, because the server cannot reach those
+ * sites at all, and they refuse to be shown in a frame directly. So
+ * the chapter is shown here in the page through Google's document
+ * viewer, which fetches the PDF itself and renders it. If that ever
+ * fails, the link below it still opens the PDF on the source site.
  */
+function pdfSource(pdfUrl: string): { label: string; site: string } {
+  try {
+    const host = new URL(pdfUrl).hostname.toLowerCase();
+    if (host === "ncert.nic.in") return { label: "NCERT", site: "NCERT's site" };
+    if (host === "textbooks.karnataka.gov.in")
+      return { label: "KTBS", site: "KTBS's site" };
+  } catch {
+    // fall through to the generic label
+  }
+  return { label: "PDF", site: "the PDF's site" };
+}
 export default function ExternalPdfChapter({
   bookSlug,
   bookTitle,
@@ -33,13 +45,14 @@ export default function ExternalPdfChapter({
   prev: number | null;
   next: number | null;
 }) {
+  const source = pdfSource(pdfUrl);
   return (
     <div className="card">
       <div className="book3d-toolbar">
         <p className="small muted" style={{ margin: 0 }}>
           {bookTitle} · {chapterLabel}
         </p>
-        <span className="chip amber">PDF · NCERT</span>
+        <span className="chip amber">PDF · {source.label}</span>
       </div>
       <h1>{chapterTitle}</h1>
       <iframe
@@ -54,10 +67,10 @@ export default function ExternalPdfChapter({
         }}
       />
       <p className="small muted" style={{ marginTop: 8 }}>
-        Reading on NCERT&apos;s site, inside this page. If the PDF does not
+        Reading on {source.site}, inside this page. If the PDF does not
         show above,{" "}
         <a href={pdfUrl} target="_blank" rel="noopener noreferrer">
-          open it on NCERT&apos;s site
+          open it on {source.site}
         </a>
         .
       </p>

@@ -5,10 +5,12 @@ import PdfBookReader from "./PdfBookReader";
 import MarkReadButton from "./MarkReadButton";
 
 /**
- * The reader for a real PDF chapter (an NCERT textbook chapter).
- * There is no flat text view here — the PDF itself is the book, so it
- * always opens in the 3D flip reader. PDF books have no quiz, so the
- * end card only offers the next/previous chapter.
+ * The reader for a real PDF chapter (an NCERT textbook chapter, a
+ * KTBS book, or a teacher-uploaded PDF). There is no flat text view
+ * here — the PDF itself is the book, so it always opens in the 3D
+ * flip reader. PDF books have no quiz, so the end card only offers
+ * the next/previous chapter. The source label comes from the book's
+ * author: "NCERT", "KTBS", or anything else (a teacher upload).
  */
 export default function PdfReaderChapter({
   bookSlug,
@@ -20,6 +22,7 @@ export default function PdfReaderChapter({
   alreadyRead,
   prev,
   next,
+  source,
 }: {
   bookSlug: string;
   bookTitle: string;
@@ -30,6 +33,7 @@ export default function PdfReaderChapter({
   alreadyRead: boolean;
   prev: number | null;
   next: number | null;
+  source?: string;
 }) {
   const navLinks = (
     <>
@@ -58,14 +62,14 @@ export default function PdfReaderChapter({
         End of chapter
       </h2>
       <p className="muted">You finished {chapterTitle}.</p>
-      <div className="end-card-actions">
+      <p>
         <MarkReadButton
           bookSlug={bookSlug}
           chapterIndex={chapterIndex}
           alreadyRead={alreadyRead}
         />
-      </div>
-      <div className="end-card-actions">{navLinks}</div>
+      </p>
+      <p>{navLinks}</p>
     </>
   );
 
@@ -75,11 +79,13 @@ export default function PdfReaderChapter({
         <p className="small muted" style={{ margin: 0 }}>
           {bookTitle} · {chapterLabel}
         </p>
-        <span className="chip amber">PDF · NCERT</span>
+        <span className="chip amber">
+          {source === "NCERT" || source === "KTBS" ? `PDF · ${source}` : "PDF"}
+        </span>
       </div>
       <h1>{chapterTitle}</h1>
       <PdfBookReader
-        key={`${chapterIndex}:${pdfUrl}`}
+        key={chapterIndex}
         pdfUrl={pdfUrl}
         endCard={endCard}
         resumeKey={`grantha-pdf-page:${bookSlug}:${chapterIndex}`}

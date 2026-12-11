@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { upload } from "@vercel/blob/client";
 import NcertPicker, { type NcertBook } from "./NcertPicker";
+import KtbsPicker, { type KtbsBook } from "./KtbsPicker";
 
 const LANGUAGES = ["Kannada", "Hindi", "English"];
 
@@ -36,8 +37,9 @@ type ChapterUpload =
 
 export default function BookForm() {
   const router = useRouter();
-  const [source, setSource] = useState<"manual" | "ncert">("manual");
+  const [source, setSource] = useState<"manual" | "ncert" | "ktbs">("manual");
   const [ncert, setNcert] = useState<NcertBook | null>(null);
+  const [ktbs, setKtbs] = useState<KtbsBook | null>(null);
   const [title, setTitle] = useState("");
   const [author, setAuthor] = useState("");
   const [language, setLanguage] = useState("English");
@@ -51,6 +53,10 @@ export default function BookForm() {
    * with a finished upload opens in the 3D reader; one without it
    * falls back to the NCERT link. */
   const [uploads, setUploads] = useState<Record<number, ChapterUpload>>({});
+  /** The one PDF upload for a KTBS book. A KTBS book is a single whole
+   * PDF, so it imports as one chapter; an uploaded copy opens in the
+   * 3D reader, otherwise it falls back to the KTBS link. */
+  const [ktbsUpload, setKtbsUpload] = useState<ChapterUpload | null>(null);
 
   function selectNcert(book: NcertBook) {
     setNcert(book);
@@ -63,6 +69,44 @@ export default function BookForm() {
     setDescription(
       `NCERT textbook — ${book.title}, Class ${book.class_level} ${book.subject} (${book.language}).`
     );
+  }
+
+  function selectKtbs(book: KtbsBook) {
+    setKtbs(book);
+    setKtbsUpload(null);
+    setTitle(book.title);
+    setAuthor("KTBS");
+    setLanguage("Kannada");
+    setSubject(book.subject);
+    setClassNum(book.class_level);
+    setDescription(
+      `KTBS textbook — ${book.title}, Class ${book.class_level} ${book.subject} (Kannada).`
+    );
+  }
+
+  async function uploadKtbsPdf(file: File) {
+    if (file.type !== "application/pdf") {
+      setKtbsUpload({
+        status: "error",
+        fileName: file.name,
+        message: "Only PDF files are accepted.",
+      });
+      return;
+    }
+    setKtbsUpload({ status: "uploading", fileName: file.name });
+    try {
+      const blob = await upload(file.name, file, {
+        access: "public",
+        handleUploadUrl: "/api/blob-upload",
+      });
+      setKtbsUpload({ status: "done", fileName: file.name, blobUrl: blob.url });
+    } catch {
+      setKtbsUpload({
+        status: "error",
+        fileName: file.name,
+        message: "Upload failed. Please try again.",
+      });
+    }
   }
 
   async function uploadChapter(index: number, file: File) {
@@ -126,7 +170,28 @@ export default function BookForm() {
               };
             }),
           }
-        : { title, author, language, subject, classNum, description, chapters };
+        : source === "ktbs" && ktbs
+          ? {
+              title,
+              author,
+              language,
+              subject,
+              classNum,
+              description,
+              // A KTBS book is one whole PDF, so one chapter. An
+              // uploaded copy opens in the 3D reader; otherwise the
+              // chapter keeps the KTBS link.
+              pdfChapters: [
+                {
+                  title,
+                  pdfUrl:
+                    ktbsUpload && ktbsUpload.status === "done"
+                      ? ktbsUpload.blobUrl
+                      : ktbs.pdf_url,
+                },
+              ],
+            }
+          : { title, author, language, subject, classNum, description, chapters };
     const res = await fetch("/api/teacher/books", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -149,6 +214,7 @@ export default function BookForm() {
   const anyUploading = chapterList.some(
     (c, i) => uploads[i]?.status === "uploading"
   );
+  const ktbsUploading = ktbsUpload?.status === "uploading";
 
   return (
     <form onSubmit={submit}>
@@ -180,6 +246,19 @@ export default function BookForm() {
           onClick={() => setSource("ncert")}
         >
           NCERT — pick from the catalogue
+        </button>
+        <button
+          type="button"
+          className="btn small"
+          aria-pressed={source === "ktbs"}
+          style={
+            source === "ktbs"
+              ? undefined
+              : { background: "transparent", color: "var(--ink)" }
+          }
+          onClick={() => setSource("ktbs")}
+        >
+          KTBS — pick from the catalogue
         </button>
       </div>
 
@@ -285,6 +364,73 @@ export default function BookForm() {
         </>
       )}
 
+      {source === "ktbs" && (
+        <>
+          <KtbsPicker onSelect={selectKtbs} selectedId={ktbs?.external_id} />
+          {ktbs && (
+            <>
+              <p className="small muted" style={{ marginTop: 12 }}>
+                This KTBS book is one whole PDF. Download it, then upload it
+                here, and it opens in the 3D reader. If you do not upload it,
+                it still works, but it opens as a PDF on KTBS&apos;s site.
+                You can still edit the details below before submitting.
+              </p>
+              <div style={{ marginTop: 16 }}>
+                <label style={{ display: "block", marginBottom: 8 }}>
+                  Book PDF — download, then upload
+                </label>
+                <div className="card" style={{ margin: 0, padding: 12 }}>
+                  <p style={{ margin: "0 0 8px" }}>
+                    <a
+                      href={ktbs.pdf_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn small ghost"
+                    >
+                      Download PDF
+                    </a>
+                  </p>
+                  <label
+                    htmlFor="ktbs-file"
+                    className="small muted"
+                    style={{ display: "block", marginBottom: 4 }}
+                  >
+                    Upload the downloaded PDF
+                  </label>
+                  <input
+                    id="ktbs-file"
+                    className="input"
+                    type="file"
+                    accept="application/pdf"
+                    disabled={ktbsUpload?.status === "uploading"}
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) uploadKtbsPdf(file);
+                    }}
+                  />
+                  {ktbsUpload?.status === "uploading" && (
+                    <p className="small muted" style={{ margin: "6px 0 0" }}>
+                      Uploading {ktbsUpload.fileName}…
+                    </p>
+                  )}
+                  {ktbsUpload?.status === "done" && (
+                    <p className="small" style={{ margin: "6px 0 0" }}>
+                      Uploaded: {ktbsUpload.fileName} — this book will open in
+                      the 3D reader.
+                    </p>
+                  )}
+                  {ktbsUpload?.status === "error" && (
+                    <p className="small" style={{ margin: "6px 0 0", color: "var(--red, #c0392b)" }}>
+                      {ktbsUpload.message}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </>
+          )}
+        </>
+      )}
+
       <label htmlFor="title">Book title</label>
       <input id="title" className="input" value={title} onChange={(e) => setTitle(e.target.value)} required />
       <label htmlFor="author">Author</label>
@@ -322,18 +468,24 @@ export default function BookForm() {
             paragraphs. Put a line with only --- between chapters.
           </p>
         </>
-      ) : (
+      ) : source === "ncert" ? (
         <p className="small muted">
           {ncert
             ? `Chapters come from NCERT: ${ncert.chapter_count} chapter PDFs, one per chapter.`
             : "Pick an NCERT book above and the chapters will be filled in for you."}
+        </p>
+      ) : (
+        <p className="small muted">
+          {ktbs
+            ? "This KTBS book is one whole PDF, so it imports as a single chapter."
+            : "Pick a KTBS book above and the chapter will be filled in for you."}
         </p>
       )}
       <p style={{ marginTop: 16 }}>
         <button
           className="btn"
           type="submit"
-          disabled={busy || anyUploading || (source === "ncert" && !ncert)}
+          disabled={busy || anyUploading || ktbsUploading || (source === "ncert" && !ncert) || (source === "ktbs" && !ktbs)}
         >
           {busy ? "Saving…" : "Submit book for approval"}
         </button>

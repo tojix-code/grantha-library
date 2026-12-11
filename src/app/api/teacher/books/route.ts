@@ -58,9 +58,10 @@ export async function POST(req: Request) {
   const description = (body.description ?? "").trim();
   const chapters = parseChapters(body.chapters ?? "");
   // NCERT import: chapters as {title, pdfUrl} pairs. A chapter URL
-  // is either an NCERT (ncert.nic.in) PDF link or a PDF in this
+  // is either an NCERT (ncert.nic.in) PDF link, a KTBS
+  // (textbooks.karnataka.gov.in) PDF link, or a PDF in this
   // project's own Blob store, uploaded by the teacher. Only those
-  // two are accepted, so a teacher cannot smuggle an arbitrary URL
+  // three are accepted, so a teacher cannot smuggle an arbitrary URL
   // into the reader through this field.
   const pdfChapters = Array.isArray(body.pdfChapters)
     ? body.pdfChapters
@@ -78,6 +79,14 @@ export async function POST(req: Request) {
             return true;
           try {
             const u = new URL(c.pdfUrl);
+            if (
+              u.protocol === "https:" &&
+              u.hostname.toLowerCase() ===
+                "textbooks.karnataka.gov.in" &&
+              u.pathname.toLowerCase().startsWith("/uploads/") &&
+              u.pathname.toLowerCase().endsWith(".pdf")
+            )
+              return true;
             return (
               u.protocol === "https:" &&
               u.hostname.endsWith(".public.blob.vercel-storage.com") &&
