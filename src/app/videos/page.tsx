@@ -17,12 +17,15 @@ export default async function VideosPage({
   const sp = await searchParams;
   const language = sp.language || "";
   const subject = sp.subject || "";
-  const user = await getCurrentUser();
-
-  const allApproved = await prisma.video.findMany({
-    where: { status: "APPROVED" },
-    select: { language: true, subject: true },
-  });
+  // The signed-in user and the filter values do not depend on each
+  // other, so fetch them at the same time.
+  const [user, allApproved] = await Promise.all([
+    getCurrentUser(),
+    prisma.video.findMany({
+      where: { status: "APPROVED" },
+      select: { language: true, subject: true },
+    }),
+  ]);
   const languages = Array.from(
     new Set(allApproved.map((v) => v.language))
   ).sort();

@@ -57,7 +57,10 @@ function Icon({
 }
 
 export default async function HomePage() {
-  const currentUser = await getCurrentUser();
+  // The signed-in user and the library counts do not depend on each
+  // other, so start the user lookup now and let it run while the
+  // counts load, instead of waiting for it first.
+  const userPromise = getCurrentUser();
   let bookCount = 16;
   let questionCount = 83;
   let videoCount = 8;
@@ -102,6 +105,8 @@ export default async function HomePage() {
   } catch (error) {
     console.error("[home] Failed to load library overview", error);
   }
+
+  const currentUser = await userPromise;
 
   const homeStats = [
     {

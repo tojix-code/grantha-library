@@ -29,43 +29,46 @@ export default async function LibraryPage({
   const q = (sp.q || "").trim();
   const sort = sp.sort === "class" || sp.sort === "newest" ? sp.sort : "title";
 
+  // The filter values and the filtered book list do not depend on
+  // each other, so fetch them at the same time.
+  const [allApproved, books] = await Promise.all([
+    prisma.book.findMany({
+      where: { status: "APPROVED" },
+      select: { language: true, subject: true, classNum: true, classLabel: true },
+    }),
+    prisma.book.findMany({
+      where: {
+        status: "APPROVED",
+        ...(language ? { language } : {}),
+        ...(subject ? { subject } : {}),
+        ...(!Number.isNaN(classNum) ? { classNum } : {}),
+        ...(q
+          ? {
+              OR: [
+                { title: { contains: q, mode: "insensitive" } },
+                { author: { contains: q, mode: "insensitive" } },
+              ],
+            }
+          : {}),
+      },
+      include: {
+        _count: { select: { chapters: true, questions: true } },
+        chapters: { select: { pdfUrl: true } },
+      },
+      orderBy:
+        sort === "class"
+          ? [{ classNum: "asc" }, { title: "asc" }]
+          : sort === "newest"
+            ? { createdAt: "desc" }
+            : { title: "asc" },
+    }),
+  ]);
   // Distinct filter values from the approved books.
-  const allApproved = await prisma.book.findMany({
-    where: { status: "APPROVED" },
-    select: { language: true, subject: true, classNum: true, classLabel: true },
-  });
   const languages = Array.from(new Set(allApproved.map((b) => b.language))).sort();
   const subjects = Array.from(new Set(allApproved.map((b) => b.subject))).sort();
   const classes = Array.from(
     new Map(allApproved.map((b) => [b.classNum, b.classLabel])).entries()
   ).sort((a, b) => a[0] - b[0]);
-
-  const books = await prisma.book.findMany({
-    where: {
-      status: "APPROVED",
-      ...(language ? { language } : {}),
-      ...(subject ? { subject } : {}),
-      ...(!Number.isNaN(classNum) ? { classNum } : {}),
-      ...(q
-        ? {
-            OR: [
-              { title: { contains: q, mode: "insensitive" } },
-              { author: { contains: q, mode: "insensitive" } },
-            ],
-          }
-        : {}),
-    },
-    include: {
-      _count: { select: { chapters: true, questions: true } },
-      chapters: { select: { pdfUrl: true } },
-    },
-    orderBy:
-      sort === "class"
-        ? [{ classNum: "asc" }, { title: "asc" }]
-        : sort === "newest"
-          ? { createdAt: "desc" }
-          : { title: "asc" },
-  });
 
   function href(overrides: Partial<SearchParams>): string {
     const params = new URLSearchParams();

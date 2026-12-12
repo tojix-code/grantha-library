@@ -23,15 +23,18 @@ export default async function BookDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const user = await getCurrentUser();
-
-  const book = await prisma.book.findUnique({
-    where: { slug },
-    include: {
-      chapters: { orderBy: { index: "asc" } },
-      _count: { select: { questions: true } },
-    },
-  });
+  // The signed-in user and the book do not depend on each other, so
+  // fetch them at the same time.
+  const [user, book] = await Promise.all([
+    getCurrentUser(),
+    prisma.book.findUnique({
+      where: { slug },
+      include: {
+        chapters: { orderBy: { index: "asc" } },
+        _count: { select: { questions: true } },
+      },
+    }),
+  ]);
   // Anyone can open an approved book. A pending or rejected book can
   // also be previewed by an admin or by the teacher who added it, so
   // they can check it before approval instead of hitting a 404.

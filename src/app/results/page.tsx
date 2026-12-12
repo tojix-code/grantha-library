@@ -11,19 +11,22 @@ function formatTime(totalSeconds: number): string {
 }
 
 export default async function ResultsPage() {
-  const user = await requireUser();
-
-  const [attempts, leaderboard] = await Promise.all([
-    prisma.quizAttempt.findMany({
-      where: { userId: user.id },
-      include: {
-        book: { select: { title: true, slug: true } },
-        examSet: { select: { title: true } },
-      },
-      orderBy: { createdAt: "desc" },
-    }),
+  // The leaderboard does not need the user, so fetch it at the same
+  // time as the sign-in check. The attempts list still waits for the
+  // user, because it is filtered by user id.
+  const [user, leaderboard] = await Promise.all([
+    requireUser(),
     getLeaderboard(10),
   ]);
+
+  const attempts = await prisma.quizAttempt.findMany({
+    where: { userId: user.id },
+    include: {
+      book: { select: { title: true, slug: true } },
+      examSet: { select: { title: true } },
+    },
+    orderBy: { createdAt: "desc" },
+  });
 
   return (
     <div>

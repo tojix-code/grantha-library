@@ -70,14 +70,16 @@ export default async function DashboardPage() {
 
   // The signed-in student may sit below the top 5; show their own row too.
   const inTop = leaderboard.some((e) => e.id === user.id);
-  const userRank = inTop
-    ? leaderboard.findIndex((e) => e.id === user.id) + 1
-    : (await prisma.user.count({
-        where: { role: "STUDENT", points: { gt: user.points } },
-      })) + 1;
 
-  const recommended = (
-    await prisma.book.findMany({
+  // The rank count and the recommendations do not depend on each
+  // other, so fetch them at the same time.
+  const [rankCount, recommendedBooks] = await Promise.all([
+    inTop
+      ? Promise.resolve(0)
+      : prisma.user.count({
+          where: { role: "STUDENT", points: { gt: user.points } },
+        }),
+    prisma.book.findMany({
       where: {
         status: "APPROVED",
         id: { notIn: attemptedBookIds },
@@ -85,8 +87,14 @@ export default async function DashboardPage() {
       include: { _count: { select: { chapters: true, questions: true } } },
       orderBy: { createdAt: "desc" },
       take: 8,
-    })
-  )
+    }),
+  ]);
+
+  const userRank = inTop
+    ? leaderboard.findIndex((e) => e.id === user.id) + 1
+    : rankCount + 1;
+
+  const recommended = recommendedBooks
     .filter((b) => b._count.questions > 0)
     .slice(0, 4);
 

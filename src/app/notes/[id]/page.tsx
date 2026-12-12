@@ -7,13 +7,17 @@ export default async function NoteDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  await requireUser();
   const { id } = await params;
 
-  const note = await prisma.studyNote.findUnique({
-    where: { id },
-    include: { author: { select: { name: true } } },
-  });
+  // The sign-in check and the note lookup do not depend on each other,
+  // so run them at the same time.
+  const [, note] = await Promise.all([
+    requireUser(),
+    prisma.studyNote.findUnique({
+      where: { id },
+      include: { author: { select: { name: true } } },
+    }),
+  ]);
 
   if (!note || note.status !== "APPROVED") {
     return (

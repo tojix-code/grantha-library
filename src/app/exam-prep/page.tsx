@@ -8,26 +8,31 @@ export default async function ExamPrepPage({
 }: {
   searchParams: Promise<{ subject?: string; classNum?: string }>;
 }) {
-  const user = await requireUser();
+  // The sign-in check and the two set lists do not depend on each
+  // other, so start them all at the same time. The attempts list needs
+  // the user, so it still waits.
+  const userPromise = requireUser();
   const params = await searchParams;
   const subjectFilter = params.subject?.trim() || "";
   const classFilter = params.classNum?.trim() || "";
   const classNum = classFilter ? parseInt(classFilter, 10) : NaN;
 
-  const sets = await prisma.examSet.findMany({
-    where: {
-      status: "APPROVED",
-      ...(subjectFilter ? { subject: subjectFilter } : {}),
-      ...(Number.isFinite(classNum) ? { classNum } : {}),
-    },
-    include: { author: { select: { name: true } } },
-    orderBy: { createdAt: "desc" },
-  });
-
-  const allSets = await prisma.examSet.findMany({
-    where: { status: "APPROVED" },
-    select: { subject: true, classNum: true },
-  });
+  const [user, sets, allSets] = await Promise.all([
+    userPromise,
+    prisma.examSet.findMany({
+      where: {
+        status: "APPROVED",
+        ...(subjectFilter ? { subject: subjectFilter } : {}),
+        ...(Number.isFinite(classNum) ? { classNum } : {}),
+      },
+      include: { author: { select: { name: true } } },
+      orderBy: { createdAt: "desc" },
+    }),
+    prisma.examSet.findMany({
+      where: { status: "APPROVED" },
+      select: { subject: true, classNum: true },
+    }),
+  ]);
   const subjects = [...new Set(allSets.map((s) => s.subject))].sort();
   const classes = [...new Set(allSets.map((s) => s.classNum))].sort(
     (a, b) => a - b

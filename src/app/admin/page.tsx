@@ -107,20 +107,22 @@ export default async function AdminPage() {
     pendingBooks.length + pendingVideos.length + pendingNotes.length + pendingQuestions.length + pendingSets.length;
 
   // Most-read books: look up titles for the top reading-progress book ids.
-  const topBookIds = readingByBook.map((r) => r.bookId);
-  const topBooks = topBookIds.length
-    ? await prisma.book.findMany({
-        where: { id: { in: topBookIds } },
-        select: { id: true, title: true, language: true },
-      })
-    : [];
-  const topBookById = new Map(topBooks.map((b) => [b.id, b]));
-
   // Language-wise quiz usage: group attempts by the attempted book's language.
+  // The two title lookups do not depend on each other, so run them together.
+  const topBookIds = readingByBook.map((r) => r.bookId);
   const attemptBookIds = attemptsByBook.map((a) => a.bookId).filter((id): id is string => Boolean(id));
-  const attemptBooks = attemptBookIds.length
-    ? await prisma.book.findMany({ where: { id: { in: attemptBookIds } }, select: { id: true, language: true } })
-    : [];
+  const [topBooks, attemptBooks] = await Promise.all([
+    topBookIds.length
+      ? prisma.book.findMany({
+          where: { id: { in: topBookIds } },
+          select: { id: true, title: true, language: true },
+        })
+      : Promise.resolve([]),
+    attemptBookIds.length
+      ? prisma.book.findMany({ where: { id: { in: attemptBookIds } }, select: { id: true, language: true } })
+      : Promise.resolve([]),
+  ]);
+  const topBookById = new Map(topBooks.map((b) => [b.id, b]));
   const langByBookId = new Map(attemptBooks.map((b) => [b.id, b.language]));
   const attemptsByLanguage = new Map<string, number>();
   for (const row of attemptsByBook) {

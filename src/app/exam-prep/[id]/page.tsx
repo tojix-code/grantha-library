@@ -9,13 +9,18 @@ export default async function ExamPrepDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  await requireUser();
   const { id } = await params;
 
-  const set = await prisma.examSet.findUnique({
-    where: { id },
-    include: { author: { select: { name: true } } },
-  });
+  // The sign-in check and the set lookup do not depend on each other,
+  // so run them at the same time. The questions still wait for the set,
+  // because they come from its question list.
+  const [, set] = await Promise.all([
+    requireUser(),
+    prisma.examSet.findUnique({
+      where: { id },
+      include: { author: { select: { name: true } } },
+    }),
+  ]);
 
   if (!set || set.status !== "APPROVED") {
     return (

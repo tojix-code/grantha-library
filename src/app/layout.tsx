@@ -56,20 +56,18 @@ function SiteFooter({ loggedIn }: { loggedIn: boolean }) {
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const user = await getCurrentUser();
+  // The session lookup and the Question of the Day do not depend on
+  // each other, so fetch them at the same time instead of one after
+  // another. This layout runs on every page, so the saving applies
+  // everywhere. The question is only shown when someone is signed in.
+  const [user, qotd] = await Promise.all([
+    getCurrentUser(),
+    getQuestionOfTheDay().catch(() => null),
+  ]);
   const me = user
     ? { id: user.id, name: user.name, role: user.role, points: user.points }
     : null;
-  // Question of the Day for the sidebar card (logged-in pages only).
-  // A failure here must not break the layout, so it falls back to null.
-  let qotd: Qotd | null = null;
-  if (me) {
-    try {
-      qotd = await getQuestionOfTheDay();
-    } catch {
-      qotd = null;
-    }
-  }
+  const sidebarQotd = me ? qotd : null;
   return (
     <html lang="en">
       <body className={inter.variable}>
@@ -77,7 +75,7 @@ export default async function RootLayout({
           <TooltipProvider>
             {me ? (
               <SidebarProvider>
-                <Sidebar me={me} qotd={qotd} />
+                <Sidebar me={me} qotd={sidebarQotd} />
                 <SidebarInset>
                   {/* Sticky top bar: on mobile the trigger opens the nav
                       as a Sheet; on desktop it collapses the sidebar to

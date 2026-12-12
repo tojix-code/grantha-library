@@ -10,25 +10,29 @@ export default async function QuizPage({
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  await requireUser();
   const { slug } = await params;
 
-  const book = await prisma.book.findUnique({
-    where: { slug },
-    include: {
-      questions: {
-        where: { status: "APPROVED" },
-        orderBy: { createdAt: "asc" },
-        // Never send answers to the client: pick only the safe fields.
-        select: {
-          id: true,
-          question: true,
-          options: true,
-          topic: true,
+  // The sign-in check and the book lookup do not depend on each other,
+  // so run them at the same time.
+  const [, book] = await Promise.all([
+    requireUser(),
+    prisma.book.findUnique({
+      where: { slug },
+      include: {
+        questions: {
+          where: { status: "APPROVED" },
+          orderBy: { createdAt: "asc" },
+          // Never send answers to the client: pick only the safe fields.
+          select: {
+            id: true,
+            question: true,
+            options: true,
+            topic: true,
+          },
         },
       },
-    },
-  });
+    }),
+  ]);
   if (!book || book.status !== "APPROVED") notFound();
 
   return (

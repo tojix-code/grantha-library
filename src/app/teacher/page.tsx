@@ -30,27 +30,36 @@ export default async function TeacherDashboardPage() {
     );
   }
 
-  const [bookCount, noteCount, videoCount, questionCount, setCount] =
-    await Promise.all([
-      prisma.book.count({ where: { createdById: user.id } }),
-      prisma.studyNote.count({ where: { authorId: user.id } }),
-      prisma.video.count({ where: { createdById: user.id } }),
-      prisma.question.count({ where: { authorId: user.id } }),
-      prisma.examSet.count({ where: { authorId: user.id } }),
-    ]);
-
-  const [pendingBooks, pendingNotes, pendingVideos, pendingQuestions, pendingSets] =
-    await Promise.all([
-      prisma.book.count({ where: { createdById: user.id, status: "PENDING" } }),
-      prisma.studyNote.count({ where: { authorId: user.id, status: "PENDING" } }),
-      prisma.video.count({ where: { createdById: user.id, status: "PENDING" } }),
-      prisma.question.count({ where: { authorId: user.id, status: "PENDING" } }),
-      prisma.examSet.count({ where: { authorId: user.id, status: "PENDING" } }),
-    ]);
-  const pendingTotal =
-    pendingBooks + pendingNotes + pendingVideos + pendingQuestions + pendingSets;
-
-  const [books, notes, videos, questions, sets, picks] = await Promise.all([
+  // All of these only need the teacher's id, and none of them depends
+  // on another, so fetch them all in one round instead of three.
+  const [
+    bookCount,
+    noteCount,
+    videoCount,
+    questionCount,
+    setCount,
+    pendingBooks,
+    pendingNotes,
+    pendingVideos,
+    pendingQuestions,
+    pendingSets,
+    books,
+    notes,
+    videos,
+    questions,
+    sets,
+    picks,
+  ] = await Promise.all([
+    prisma.book.count({ where: { createdById: user.id } }),
+    prisma.studyNote.count({ where: { authorId: user.id } }),
+    prisma.video.count({ where: { createdById: user.id } }),
+    prisma.question.count({ where: { authorId: user.id } }),
+    prisma.examSet.count({ where: { authorId: user.id } }),
+    prisma.book.count({ where: { createdById: user.id, status: "PENDING" } }),
+    prisma.studyNote.count({ where: { authorId: user.id, status: "PENDING" } }),
+    prisma.video.count({ where: { createdById: user.id, status: "PENDING" } }),
+    prisma.question.count({ where: { authorId: user.id, status: "PENDING" } }),
+    prisma.examSet.count({ where: { authorId: user.id, status: "PENDING" } }),
     prisma.book.findMany({
       where: { createdById: user.id },
       orderBy: { createdAt: "desc" },
@@ -88,6 +97,8 @@ export default async function TeacherDashboardPage() {
       take: 5,
     }),
   ]);
+  const pendingTotal =
+    pendingBooks + pendingNotes + pendingVideos + pendingQuestions + pendingSets;
 
   const stats = [
     { value: bookCount, label: "My books" },

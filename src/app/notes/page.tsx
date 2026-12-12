@@ -13,17 +13,31 @@ export default async function NotesPage({
 }: {
   searchParams: Promise<SearchParams>;
 }) {
-  await requireUser();
   const sp = await searchParams;
   const language = sp.language || "";
   const subject = sp.subject || "";
   const classFilter = sp.classNum?.trim() || "";
   const classNum = classFilter ? parseInt(classFilter, 10) : NaN;
 
-  const allApproved = await prisma.studyNote.findMany({
-    where: { status: "APPROVED" },
-    select: { language: true, subject: true, classNum: true },
-  });
+  // The sign-in check, the filter values and the note list do not
+  // depend on each other, so fetch them all at the same time.
+  const [, allApproved, notes] = await Promise.all([
+    requireUser(),
+    prisma.studyNote.findMany({
+      where: { status: "APPROVED" },
+      select: { language: true, subject: true, classNum: true },
+    }),
+    prisma.studyNote.findMany({
+      where: {
+        status: "APPROVED",
+        ...(language ? { language } : {}),
+        ...(subject ? { subject } : {}),
+        ...(Number.isFinite(classNum) ? { classNum } : {}),
+      },
+      include: { author: { select: { name: true } } },
+      orderBy: { createdAt: "desc" },
+    }),
+  ]);
   const languages = Array.from(
     new Set(allApproved.map((n) => n.language))
   ).sort();
@@ -31,17 +45,6 @@ export default async function NotesPage({
   const classes = Array.from(new Set(allApproved.map((n) => n.classNum))).sort(
     (a, b) => a - b
   );
-
-  const notes = await prisma.studyNote.findMany({
-    where: {
-      status: "APPROVED",
-      ...(language ? { language } : {}),
-      ...(subject ? { subject } : {}),
-      ...(Number.isFinite(classNum) ? { classNum } : {}),
-    },
-    include: { author: { select: { name: true } } },
-    orderBy: { createdAt: "desc" },
-  });
 
   function href(overrides: Partial<SearchParams>): string {
     const params = new URLSearchParams();
