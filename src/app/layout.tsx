@@ -13,7 +13,6 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { getCurrentUser } from "@/lib/auth";
-import { getQuestionOfTheDay, type Qotd } from "@/lib/qotd";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -56,18 +55,10 @@ function SiteFooter({ loggedIn }: { loggedIn: boolean }) {
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  // The session lookup and the Question of the Day do not depend on
-  // each other, so fetch them at the same time instead of one after
-  // another. This layout runs on every page, so the saving applies
-  // everywhere. The question is only shown when someone is signed in.
-  const [user, qotd] = await Promise.all([
-    getCurrentUser(),
-    getQuestionOfTheDay().catch(() => null),
-  ]);
+  const user = await getCurrentUser();
   const me = user
     ? { id: user.id, name: user.name, role: user.role, points: user.points }
     : null;
-  const sidebarQotd = me ? qotd : null;
   return (
     <html lang="en">
       <body className={inter.variable}>
@@ -75,7 +66,7 @@ export default async function RootLayout({
           <TooltipProvider>
             {me ? (
               <SidebarProvider>
-                <Sidebar me={me} qotd={sidebarQotd} />
+                <Sidebar me={me} />
                 <SidebarInset>
                   {/* Sticky top bar: on mobile the trigger opens the nav
                       as a Sheet; on desktop it collapses the sidebar to
