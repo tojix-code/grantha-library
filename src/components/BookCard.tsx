@@ -98,7 +98,7 @@ export default function BookCard({
   );
   const photo = coverPhotoFor(slug, cover);
   return (
-    <Card className="h-full">
+    <Card className="h-full book-card-shell">
       <CardContent className="flex-1 px-6">
         <div className="book-card" style={{ height: "100%" }}>
           <div

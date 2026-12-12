@@ -190,8 +190,9 @@ export default async function LibraryPage({
       </div>
 
       {books.length === 0 ? (
-        <div className="card">
+        <div className="card empty-state">
           <p>No books match these filters.</p>
+          <p className="muted">Try a different search, or clear the filters to see the full library.</p>
           <p>
             <Link href="/library" className="btn ghost">
               Clear all filters

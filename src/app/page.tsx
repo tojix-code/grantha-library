@@ -218,7 +218,7 @@ export default async function HomePage() {
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {homeStats.map((s) => (
-          <Card key={s.label} className="py-4">
+          <Card key={s.label} className="py-4 stat-card">
             <CardContent className="px-4 text-center">
               {s.icon}
               <div className="text-2xl font-bold">{s.value}</div>

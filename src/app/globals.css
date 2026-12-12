@@ -472,9 +472,9 @@ main { padding: 24px 0 48px; }
   cursor: pointer;
   transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
 }
-.btn:hover { background: var(--teal-dark); text-decoration: none; transform: translateY(-1px); }
-.btn:active { transform: translateY(0); }
-.btn.amber { background: var(--amber); color: var(--on-amber); }
+.btn:hover { background: var(--teal-dark); text-decoration: none; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22); }
+.btn:active { transform: translateY(0); box-shadow: none; }
+.btn.amber { background: var(--amber); color: var(--on-amber); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
 .btn.amber:hover { background: var(--amber-dark); color: var(--on-amber-hover); }
 .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
 .btn.ghost:hover { background: var(--teal-light); }
@@ -612,7 +612,10 @@ label { display: block; font-weight: 600; margin: 12px 0 4px; }
 
 /* ---- hero ---- */
 .hero {
-  background: var(--hero-bg);
+  background:
+    radial-gradient(700px 260px at 88% -20%, rgba(255, 255, 255, 0.14), transparent 55%),
+    radial-gradient(500px 220px at -10% 110%, rgba(183, 132, 0, 0.22), transparent 60%),
+    var(--hero-bg);
   color: var(--hero-fg);
   border: 1px solid var(--line);
   border-radius: 16px;
@@ -620,6 +623,7 @@ label { display: block; font-weight: 600; margin: 12px 0 4px; }
   gap: 24px;
   align-items: center;
   overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
 }
 .hero-text { flex: 1; min-width: 0; }
 .hero-text h1 { color: var(--hero-fg); font-size: 2.1rem; }
@@ -630,6 +634,8 @@ label { display: block; font-weight: 600; margin: 12px 0 4px; }
   height: 240px;
   object-fit: cover;
   border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.4);
 }
 @media (max-width: 640px) {
   .hero { flex-direction: column; align-items: flex-start; }
@@ -673,7 +679,7 @@ label { display: block; font-weight: 600; margin: 12px 0 4px; }
 .table th { color: var(--muted-text); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; }
 
 .progress-bar { background: var(--line); border-radius: 999px; height: 8px; overflow: hidden; }
-.progress-bar > div { background: var(--teal); height: 100%; }
+.progress-bar > div { background: linear-gradient(90deg, var(--teal), var(--amber)); height: 100%; border-radius: 999px; transition: width 0.4s ease; }
 
 .quiz-option {
   display: block;
@@ -717,9 +723,10 @@ label { display: block; font-weight: 600; margin: 12px 0 4px; }
   font-size: 0.92rem;
   color: var(--ink);
   cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
 }
-.tabs a.active, .tabs button.active { background: var(--teal); color: var(--on-primary); border-color: var(--teal); }
-.tabs a:hover { text-decoration: none; }
+.tabs a.active, .tabs button.active { background: var(--teal); color: var(--on-primary); border-color: var(--teal); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); }
+.tabs a:hover, .tabs button:hover { text-decoration: none; transform: translateY(-1px); border-color: var(--teal); }
 
 /* ---- 3D book reader ---- */
 .book3d-toolbar {
@@ -874,16 +881,48 @@ main, .container {
 body {
   transition: background-color 0.3s ease, color 0.3s ease;
 }
-/* Book cards lift a little on hover. */
-.book-card {
-  transition: box-shadow 0.25s ease, transform 0.25s ease, background-color 0.3s ease, border-color 0.3s ease;
+/* Book cards lift as a whole on hover. The lift lives on the outer
+   Card shell (book-card-shell), not on the inner .book-card flex row,
+   so the card border and its contents move together. The cover photo
+   zooms a little inside the cover while the card lifts. */
+.book-card-shell {
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
 }
-.book-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+.book-card-shell:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
 }
+.book-cover-photo .cover-photo { transition: transform 0.45s ease; }
+.book-card-shell:hover .book-cover-photo .cover-photo { transform: scale(1.07); }
+.book-card-shell:hover .book-cover {
+  box-shadow: inset 7px 0 0 rgba(0, 0, 0, 0.18), 0 8px 18px rgba(0, 0, 0, 0.45);
+}
+/* Stat cards on the home page lift the same way. */
+.stat-card { transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease; }
+.stat-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2); }
 /* Links fade their colour instead of snapping. */
 a { transition: color 0.2s ease; }
+/* Skeleton loading blocks with a soft shimmer, used by loading.tsx
+   while a page loads, so the wait looks intentional instead of blank. */
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+.skeleton {
+  border-radius: 8px;
+  background: linear-gradient(90deg, var(--line) 25%, var(--card) 50%, var(--line) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+.skeleton-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px;
+  background: var(--card);
+}
+/* A friendlier empty state: centred, roomy, with a clear action. */
+.empty-state { text-align: center; padding: 40px 18px; }
+.empty-state p:first-child { font-size: 1.05rem; font-weight: 600; margin-bottom: 6px; }
 /* Respect users who prefer no motion. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
