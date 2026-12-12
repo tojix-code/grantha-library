@@ -29,14 +29,19 @@ export default async function ReaderPage({
   params: Promise<{ slug: string }>;
   searchParams: Promise<{ chapter?: string }>;
 }) {
-  const user = await requireUser();
-  const { slug } = await params;
-  const sp = await searchParams;
+  // The session lookup and the book lookup do not depend on each
+  // other, so run them at the same time instead of one after another.
+  // Each is a database round trip, and waiting for them in turn was
+  // the slowest part of opening a chapter.
+  const [{ slug }, sp] = await Promise.all([params, searchParams]);
 
-  const book = await prisma.book.findUnique({
-    where: { slug },
-    include: { chapters: { orderBy: { index: "asc" } } },
-  });
+  const [user, book] = await Promise.all([
+    requireUser(),
+    prisma.book.findUnique({
+      where: { slug },
+      include: { chapters: { orderBy: { index: "asc" } } },
+    }),
+  ]);
   // Same preview rule as the book page: an admin or the teacher who
   // added the book can open the reader while it is still pending.
   const canPreview =
