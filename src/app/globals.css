@@ -409,6 +409,12 @@ main { padding: 24px 0 48px; }
 .sidebar-user .user-name { font-weight: 600; font-size: 0.92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sidebar-user .user-points { font-size: 0.82rem; color: var(--muted-text); }
 .sidebar-theme { display: flex; justify-content: center; padding: 10px 0 6px; }
+/* The theme toggle must disappear when the sidebar collapses to icons.
+   It carries group-data-[collapsible=icon]:hidden in Sidebar.tsx, but
+   the display:flex above is unlayered and beats that layered Tailwind
+   utility, so the button stayed visible and overflowed the narrow
+   collapsed sidebar. This rule hides it explicitly when collapsed. */
+.group[data-collapsible="icon"] .sidebar-theme { display: none; }
 .sidebar-copy { text-align: center; font-size: 0.75rem; color: var(--muted-text); padding: 4px 0; }
 .theme-toggle {
   display: inline-flex;
