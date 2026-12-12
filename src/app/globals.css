@@ -306,6 +306,7 @@ p { margin: 0.4rem 0; }
 .avatar {
   width: 32px;
   height: 32px;
+  flex-shrink: 0;
   border-radius: 50%;
   background: var(--amber);
   color: var(--on-amber);
@@ -415,6 +416,11 @@ main { padding: 24px 0 48px; }
    utility, so the button stayed visible and overflowed the narrow
    collapsed sidebar. This rule hides it explicitly when collapsed. */
 .group[data-collapsible="icon"] .sidebar-theme { display: none; }
+/* When the sidebar collapses to icons, the user row is only the icon
+   width wide, so centre the avatar and drop the side padding. Without
+   this the 32px avatar was squeezed by the flex row into a tall oval
+   instead of a circle. */
+.group[data-collapsible="icon"] .sidebar-user { justify-content: center; padding: 8px 0; }
 .sidebar-copy { text-align: center; font-size: 0.75rem; color: var(--muted-text); padding: 4px 0; }
 .theme-toggle {
   display: inline-flex;
