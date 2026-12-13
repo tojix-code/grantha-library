@@ -81,6 +81,18 @@ export const auth = betterAuth({
       school: { type: "string", required: false, input: true },
     },
   },
+  account: {
+    // Let a Google sign-in join the account a user already made with the
+    // same email and a password. Google verifies the email itself, so the
+    // local account does not need a verified email first; without this,
+    // Google sign-in fails with "account not linked" for anyone who
+    // registered with email and password first (Dec 2026).
+    accountLinking: {
+      enabled: true,
+      trustedProviders: ["google"],
+      requireLocalEmailVerified: false,
+    },
+  },
 });
 
 export type SessionUser = {
