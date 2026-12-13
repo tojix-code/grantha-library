@@ -133,7 +133,10 @@ export default function ProfileForm({
             type="file"
             accept="image/jpeg,image/png,image/webp"
             onChange={pickFile}
-            style={{ display: "none" }}
+            // Visually hidden but still in the layout: a display:none
+            // file input cannot be triggered by its label in some
+            // browsers, and automation cannot target it either.
+            style={{ position: "absolute", width: 1, height: 1, opacity: 0, overflow: "hidden" }}
           />
           {shownImage && (
             <button type="button" className="btn ghost small" onClick={removePhoto} style={{ marginLeft: 8 }}>
