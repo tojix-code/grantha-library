@@ -1,0 +1,1 @@
+{"buildCommand":"node prisma/fix-password-nullable.cjs && next build"}
