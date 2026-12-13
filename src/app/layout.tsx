@@ -57,7 +57,7 @@ export default async function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   const user = await getCurrentUser();
   const me = user
-    ? { id: user.id, name: user.name, role: user.role, points: user.points }
+    ? { id: user.id, name: user.name, image: user.image, role: user.role, points: user.points }
     : null;
   return (
     <html lang="en">

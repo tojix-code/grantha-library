@@ -8,6 +8,7 @@ import ThemeToggle from "./ThemeToggle";
 export type HeaderMe = {
   id: string;
   name: string;
+  image: string | null;
   role: "STUDENT" | "TEACHER" | "ADMIN";
   points: number;
 } | null;

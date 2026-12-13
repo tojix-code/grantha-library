@@ -99,6 +99,7 @@ export type SessionUser = {
   id: string;
   name: string;
   email: string;
+  image: string | null;
   role: Role;
   classLabel: string | null;
   school: string | null;
@@ -116,6 +117,7 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
     id: user.id,
     name: user.name,
     email: user.email,
+    image: user.image,
     role: user.role,
     classLabel: user.classLabel,
     school: user.school,

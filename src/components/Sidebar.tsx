@@ -102,16 +102,21 @@ export default function Sidebar({
         </SidebarGroup>
       </SidebarContent>
       <SidebarFooter>
-        <div className="sidebar-user">
-          <span className="avatar" aria-hidden="true">
-            {me.name.trim().charAt(0).toUpperCase()}
-          </span>
+        <Link href="/profile" className="sidebar-user" title="Edit profile">
+          {me.image ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={me.image} alt="" className="avatar-img" aria-hidden="true" />
+          ) : (
+            <span className="avatar" aria-hidden="true">
+              {me.name.trim().charAt(0).toUpperCase()}
+            </span>
+          )}
           <span className="user-meta group-data-[collapsible=icon]:hidden">
             <span className="user-name">{me.name}</span>
             <br />
             <span className="user-points">{me.points} pts</span>
           </span>
-        </div>
+        </Link>
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton onClick={logout} tooltip="Log Out">

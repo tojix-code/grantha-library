@@ -1,0 +1,167 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { upload } from "@vercel/blob/client";
+import { authClient } from "@/lib/auth-client";
+
+const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const MAX_BYTES = 2 * 1024 * 1024;
+
+export default function ProfileForm({
+  user,
+}: {
+  user: { id: string; name: string; email: string; image: string | null };
+}) {
+  const router = useRouter();
+  const [name, setName] = useState(user.name);
+  const [file, setFile] = useState<File | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
+  const [removed, setRemoved] = useState(false);
+  const [error, setError] = useState("");
+  const [status, setStatus] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  // What the avatar shows right now: a newly picked photo first, then
+  // the saved photo, then the first letter of the name.
+  const shownImage = preview ?? (removed ? null : user.image);
+  const initial = name.trim().charAt(0).toUpperCase() || "?";
+
+  function pickFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const picked = e.target.files?.[0] ?? null;
+    setError("");
+    if (!picked) return;
+    if (!ACCEPTED_TYPES.includes(picked.type)) {
+      setError("Please choose a JPG, PNG or WebP photo.");
+      return;
+    }
+    if (picked.size > MAX_BYTES) {
+      setError("The photo must be smaller than 2 MB.");
+      return;
+    }
+    setFile(picked);
+    setRemoved(false);
+    setPreview(URL.createObjectURL(picked));
+  }
+
+  function removePhoto() {
+    setFile(null);
+    setPreview(null);
+    setRemoved(true);
+  }
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setError("");
+    setStatus("");
+    const cleanName = name.trim();
+    if (!cleanName) {
+      setError("Please enter your name.");
+      return;
+    }
+    setBusy(true);
+    try {
+      let image: string | null | undefined;
+      if (file) {
+        setStatus("Uploading the photo…");
+        const blob = await upload(
+          `profile-pictures/${user.id}-${Date.now()}-${file.name}`,
+          file,
+          { access: "public", handleUploadUrl: "/api/profile-picture-upload" }
+        );
+        image = blob.url;
+      } else if (removed) {
+        image = null;
+      }
+      // Only send the fields that changed, so an unchanged name is not
+      // rewritten and a photo that was not touched stays as it is.
+      const patch: { name?: string; image?: string | null } = {};
+      if (cleanName !== user.name) patch.name = cleanName;
+      if (image !== undefined) patch.image = image;
+      if (Object.keys(patch).length === 0) {
+        setStatus("Nothing to change.");
+        setBusy(false);
+        return;
+      }
+      setStatus("Saving…");
+      const { error: updateError } = await authClient.updateUser(patch);
+      if (updateError) {
+        setError(updateError.message ?? "Could not save your profile.");
+        setStatus("");
+        setBusy(false);
+        return;
+      }
+      setStatus("Saved.");
+      setBusy(false);
+      router.refresh();
+    } catch {
+      setError("The upload failed. Please try again.");
+      setStatus("");
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form onSubmit={submit} style={{ maxWidth: 480 }}>
+      {error && <div className="error">{error}</div>}
+      {status && <p className="small muted">{status}</p>}
+
+      <label>Profile photo</label>
+      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+        {shownImage ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={shownImage}
+            alt="Your profile photo"
+            style={{ width: 72, height: 72, borderRadius: "50%", objectFit: "cover" }}
+          />
+        ) : (
+          <span
+            className="avatar"
+            aria-hidden="true"
+            style={{ width: 72, height: 72, fontSize: "1.8rem" }}
+          >
+            {initial}
+          </span>
+        )}
+        <div>
+          <label htmlFor="photo" className="btn ghost small" style={{ cursor: "pointer" }}>
+            Choose a photo
+          </label>
+          <input
+            id="photo"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            onChange={pickFile}
+            style={{ display: "none" }}
+          />
+          {shownImage && (
+            <button type="button" className="btn ghost small" onClick={removePhoto} style={{ marginLeft: 8 }}>
+              Remove photo
+            </button>
+          )}
+          <p className="small muted" style={{ marginTop: 6 }}>
+            JPG, PNG or WebP, up to 2 MB.
+          </p>
+        </div>
+      </div>
+
+      <label htmlFor="name">Name</label>
+      <input
+        id="name"
+        className="input"
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        required
+        maxLength={100}
+      />
+
+      <label htmlFor="email">Email</label>
+      <input id="email" className="input" value={user.email} disabled />
+
+      <button type="submit" className="btn" disabled={busy} style={{ marginTop: 16 }}>
+        {busy ? "Saving…" : "Save profile"}
+      </button>
+    </form>
+  );
+}
