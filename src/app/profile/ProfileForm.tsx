@@ -93,7 +93,10 @@ export default function ProfileForm({
       }
       setStatus("Saved.");
       setBusy(false);
-      router.refresh();
+      // A full reload, not router.refresh(): the sidebar lives in the
+      // root layout, and a soft refresh does not reliably re-render it
+      // with the new name and photo. The reload is the confirmation.
+      setTimeout(() => window.location.reload(), 600);
     } catch {
       setError("The upload failed. Please try again.");
       setStatus("");
