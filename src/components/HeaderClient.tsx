@@ -15,15 +15,29 @@ export type HeaderMe = {
 } | null;
 
 export function BookMark() {
+  // Grantha mark: an open book with a diya flame above the spine,
+  // for knowledge that lights the way. Pages follow the text colour
+  // so the mark works on the dark header, sidebar and login card.
   return (
     <span className="brand-mark" aria-hidden="true">
-      <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
-        <rect className="mark-a" x="2" y="4" width="10" height="18" rx="2" />
-        <rect className="mark-b" x="14" y="4" width="10" height="18" rx="2" />
-        <line x1="5" y1="9" x2="9" y2="9" strokeWidth="1.6" strokeLinecap="round" />
-        <line x1="5" y1="13" x2="9" y2="13" strokeWidth="1.6" strokeLinecap="round" />
-        <line x1="17" y1="9" x2="21" y2="9" strokeWidth="1.6" strokeLinecap="round" />
-        <line x1="17" y1="13" x2="21" y2="13" strokeWidth="1.6" strokeLinecap="round" />
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+        <path
+          className="mark-flame"
+          d="M12 1.6c1 1.2 1.6 2.2 1.6 3.2a1.6 1.6 0 1 1-3.2 0c0-1 .6-2 1.6-3.2Z"
+        />
+        <path
+          className="mark-book"
+          d="M12 8.2C9.9 6.7 7.2 6.1 4.2 6.5v12.4c3-.4 5.7.2 7.8 1.7 2.1-1.5 4.8-2.1 7.8-1.7V6.5c-3-.4-5.7.2-7.8 1.7Z"
+          strokeWidth="1.7"
+          strokeLinejoin="round"
+        />
+        <path className="mark-book" d="M12 8.2v12.4" strokeWidth="1.7" />
+        <path
+          className="mark-book mark-page-lines"
+          d="M6.4 9.6c1.4-.1 2.7.2 3.8.8M6.4 12.6c1.4-.1 2.7.2 3.8.8M17.6 9.6c-1.4-.1-2.7.2-3.8.8M17.6 12.6c-1.4-.1-2.7.2-3.8.8"
+          strokeWidth="1.3"
+          strokeLinecap="round"
+        />
       </svg>
     </span>
   );

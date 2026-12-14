@@ -192,6 +192,14 @@ export default async function LibraryPage({
 
       {books.length === 0 ? (
         <div className="card empty-state">
+          <div className="empty-icon" aria-hidden="true">
+            <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 7.2C9.9 5.7 7.2 5.1 4.2 5.5v12.4c3-.4 5.7.2 7.8 1.7 2.1-1.5 4.8-2.1 7.8-1.7V5.5c-3-.4-5.7.2-7.8 1.7Z" />
+              <path d="M12 7.2v12.4" />
+              <circle cx="17.5" cy="17.5" r="3.2" />
+              <line x1="20" y1="20" x2="22" y2="22" />
+            </svg>
+          </div>
           <p>No books match these filters.</p>
           <p className="muted">Try a different search, or clear the filters to see the full library.</p>
           <p>

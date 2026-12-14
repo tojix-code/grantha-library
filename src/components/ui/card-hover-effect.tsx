@@ -55,7 +55,7 @@ export const HoverEffect = ({
             <CardTitle>{item.title}</CardTitle>
             <CardDescription>{item.description}</CardDescription>
             {item.linkLabel && (
-              <p className="mt-4 text-sm font-semibold text-amber-600 dark:text-amber-400">
+              <p className="mt-4 text-sm font-semibold" style={{ color: "var(--amber-dark)" }}>
                 {item.linkLabel} →
               </p>
             )}

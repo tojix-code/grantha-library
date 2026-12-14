@@ -242,7 +242,7 @@ export default async function HomePage() {
         ))}
       </div>
 
-      <section aria-labelledby="browse-class-title" style={{ marginTop: 28 }}>
+      <section aria-labelledby="browse-class-title" style={{ marginTop: 40 }}>
         <div className="section-heading">
           <div>
             <p className="eyebrow">One tap to your books</p>

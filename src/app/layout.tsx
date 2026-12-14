@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Noto_Sans_Kannada, Noto_Sans_Devanagari } from "next/font/google";
+import { Inter, Noto_Sans_Kannada, Noto_Sans_Devanagari, Fraunces } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
 import Header from "@/components/Header";
@@ -32,6 +32,14 @@ const notoKannada = Noto_Sans_Kannada({
 const notoDevanagari = Noto_Sans_Devanagari({
   variable: "--font-noto-devanagari",
   subsets: ["devanagari"],
+  display: "swap",
+});
+
+// Expressive serif for headings and the brand, paired with Inter body
+// text. A bookish face suits a library of granthas (manuscripts).
+const fraunces = Fraunces({
+  variable: "--font-display",
+  subsets: ["latin"],
   display: "swap",
 });
 
@@ -77,7 +85,7 @@ export default async function RootLayout({
     : null;
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${inter.variable} ${notoKannada.variable} ${notoDevanagari.variable}`}>
+      <body className={`${inter.variable} ${notoKannada.variable} ${notoDevanagari.variable} ${fraunces.variable}`}>
         {/* Apply the saved theme before first paint, so light-theme
             users do not see a dark flash on every full load. The
             ThemeProvider then reads the class set here. */}
@@ -103,7 +111,7 @@ export default async function RootLayout({
                       className="flex items-center gap-2 text-base font-extrabold md:hidden"
                     >
                       <BookMark />
-                      Grantha<span className="text-amber-500"> Library</span>
+                      Grantha<span style={{ color: "var(--amber)" }}> Library</span>
                     </Link>
                     <SearchPalette variant="topbar" />
                   </header>
