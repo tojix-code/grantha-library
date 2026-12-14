@@ -58,6 +58,15 @@ export const auth = betterAuth({
         bcrypt.compare(password, hash),
     },
   },
+  session: {
+    // Log out after about 30 minutes without use. While the user is
+    // active, the expiry keeps moving forward (checked every 5
+    // minutes), so nobody is kicked out mid-work; but a login left
+    // idle, for example on a shared school computer, ends on its own
+    // instead of staying signed in for days.
+    expiresIn: 60 * 30, // 30 minutes
+    updateAge: 60 * 5, // refresh the expiry when active
+  },
   socialProviders: {
     ...(googleClientId && googleClientSecret
       ? {
