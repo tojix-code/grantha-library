@@ -14,6 +14,7 @@
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import bcrypt from "bcryptjs";
+import { cache } from "react";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { prisma } from "./prisma";
@@ -106,8 +107,15 @@ export type SessionUser = {
   points: number;
 };
 
-/** Returns the logged-in user, or null. Safe to call in server components. */
-export async function getCurrentUser(): Promise<SessionUser | null> {
+/**
+ * Returns the logged-in user, or null. Safe to call in server components.
+ *
+ * Wrapped in React cache() so the layout and the page share one lookup
+ * per request instead of each doing the session check and the user
+ * query again. The memo lasts for one request only, so the data is
+ * never stale across requests or shared between users.
+ */
+export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
   const session = await auth.api.getSession({ headers: await headers() });
   const userId = session?.user?.id;
   if (!userId) return null;
@@ -123,7 +131,7 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
     school: user.school,
     points: user.points,
   };
-}
+});
 
 /** Throws a redirect to /login when nobody is signed in. Use in pages. */
 export async function requireUser(): Promise<SessionUser> {
