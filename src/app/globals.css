@@ -551,7 +551,12 @@ label { display: block; font-weight: 600; margin: 12px 0 4px; }
   width: 128px;
   aspect-ratio: 2 / 3;
   border-radius: 3px 10px 10px 3px;
-  box-shadow: inset 7px 0 0 rgba(0, 0, 0, 0.18), 0 2px 6px rgba(0, 0, 0, 0.4);
+  /* Spine shading on the left edge plus a soft drop shadow, so every
+     cover reads as a physical book on the card. */
+  box-shadow:
+    inset 7px 0 0 rgba(0, 0, 0, 0.18),
+    inset 9px 0 0 rgba(255, 255, 255, 0.1),
+    0 3px 10px rgba(0, 0, 0, 0.32);
   color: #fdf8ec;
   padding: 12px 10px;
   display: flex;
@@ -612,22 +617,25 @@ label { display: block; font-weight: 600; margin: 12px 0 4px; }
 .book-info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .book-info h3 { margin-bottom: 2px; }
 .book-card .btn-row { margin-top: auto; padding-top: 10px; }
-.cover-teal { background: #1e3a2e; }
-.cover-amber { background: #b78400; }
-.cover-river { background: #33566d; }
-.cover-leaf { background: #3e5a3f; }
-.cover-grid { background: #4a4a72; }
-.cover-flag { background: #8a4b2d; }
-.cover-stone { background: #57534e; }
-.cover-drop { background: #2f6690; }
-.cover-sun { background: #b96a1b; }
-.cover-clay { background: #9c5b40; }
-.cover-ink { background: #2b3440; }
-.cover-pine { background: #24473a; }
-.cover-wave { background: #2e6b6b; }
-.cover-plum { background: #6b3a5e; }
-.cover-sand { background: #a88462; }
-.cover-rose { background: #a83d5a; }
+/* Plain covers (teacher/NCERT/KTBS books without a photo) get a soft
+   diagonal gradient in the same hue, so they read as designed covers
+   next to the photo covers instead of flat colour blocks. */
+.cover-teal { background: linear-gradient(155deg, #2c5443 0%, #1e3a2e 55%, #14261e 100%); }
+.cover-amber { background: linear-gradient(155deg, #d9a521 0%, #b78400 55%, #8a6400 100%); }
+.cover-river { background: linear-gradient(155deg, #47708c 0%, #33566d 55%, #223c4d 100%); }
+.cover-leaf { background: linear-gradient(155deg, #56805a 0%, #3e5a3f 55%, #2b402c 100%); }
+.cover-grid { background: linear-gradient(155deg, #62629a 0%, #4a4a72 55%, #33334f 100%); }
+.cover-flag { background: linear-gradient(155deg, #b06a42 0%, #8a4b2d 55%, #63341e 100%); }
+.cover-stone { background: linear-gradient(155deg, #78716c 0%, #57534e 55%, #3d3a37 100%); }
+.cover-drop { background: linear-gradient(155deg, #4188b8 0%, #2f6690 55%, #1f4766 100%); }
+.cover-sun { background: linear-gradient(155deg, #d98a3d 0%, #b96a1b 55%, #8a4d10 100%); }
+.cover-clay { background: linear-gradient(155deg, #bd8266 0%, #9c5b40 55%, #71402a 100%); }
+.cover-ink { background: linear-gradient(155deg, #43536a 0%, #2b3440 55%, #1a212b 100%); }
+.cover-pine { background: linear-gradient(155deg, #356552 0%, #24473a 55%, #173028 100%); }
+.cover-wave { background: linear-gradient(155deg, #3f8f8f 0%, #2e6b6b 55%, #1e4a4a 100%); }
+.cover-plum { background: linear-gradient(155deg, #8f5280 0%, #6b3a5e 55%, #4a2740 100%); }
+.cover-sand { background: linear-gradient(155deg, #c4a37e 0%, #a88462 55%, #7d5f43 100%); }
+.cover-rose { background: linear-gradient(155deg, #c65a78 0%, #a83d5a 55%, #78293e 100%); }
 
 /* ---- hero ---- */
 .hero {
@@ -958,14 +966,17 @@ a { transition: color 0.2s ease; }
 }
 
 .dark {
-  --sidebar: hsl(240 5.9% 10%);
-  --sidebar-foreground: hsl(240 4.8% 95.9%);
-  --sidebar-primary: hsl(224.3 76.3% 48%);
-  --sidebar-primary-foreground: hsl(0 0% 100%);
-  --sidebar-accent: hsl(240 3.7% 15.9%);
-  --sidebar-accent-foreground: hsl(240 4.8% 95.9%);
-  --sidebar-border: hsl(240 3.7% 15.9%);
-  --sidebar-ring: hsl(217.2 91.2% 59.8%);
+  /* Brand sidebar tokens, matching :root. (The shadcn defaults that
+     were here painted the dark sidebar accents blue, clashing with
+     the gold brand colour used everywhere else.) */
+  --sidebar: #0c0c0e;
+  --sidebar-foreground: #fafafa;
+  --sidebar-primary: #b78400;
+  --sidebar-primary-foreground: #09090b;
+  --sidebar-accent: #27272a;
+  --sidebar-accent-foreground: #fafafa;
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: #b78400;
 }
 
 @theme inline {
@@ -978,3 +989,44 @@ a { transition: color 0.2s ease; }
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 }
+
+/* ---- UI polish (Dec 2026): colour and finish refinements ---- */
+/* Softer card shadow on the cream light theme; the heavy black shadow
+   suited dark mode but looked muddy on cream. */
+html.light .card {
+  box-shadow: 0 1px 2px rgba(30, 58, 46, 0.05), 0 6px 18px rgba(30, 58, 46, 0.06);
+}
+html.light .book-card-shell:hover {
+  box-shadow: 0 14px 30px rgba(30, 58, 46, 0.16);
+}
+/* The amber chip (quiz counts) keeps its gold identity in dark mode
+   instead of fading to grey on grey. */
+html:not(.light) .chip.amber {
+  background: rgba(183, 132, 0, 0.16);
+  color: #e8c15a;
+}
+/* Chips get a hairline edge in their own colour for definition. */
+.chip {
+  border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+}
+/* Focus ring in the brand gold, matching the shadcn ring token,
+   instead of a thick outline (white in dark mode). */
+.input:focus {
+  outline: none;
+  border-color: var(--ring);
+  box-shadow: 0 0 0 3px rgba(183, 132, 0, 0.2);
+}
+/* Section eyebrows in gold-brown on light, muted on dark. */
+html.light .eyebrow { color: var(--amber-dark); }
+/* Text selection in a soft gold tint. */
+::selection { background: rgba(183, 132, 0, 0.3); }
+/* Slim, theme-matched scrollbars. */
+html { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 999px;
+  border: 2px solid var(--bg);
+}
+::-webkit-scrollbar-thumb:hover { background: var(--muted-text); }
+::-webkit-scrollbar-track { background: transparent; }
