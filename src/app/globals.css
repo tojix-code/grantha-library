@@ -697,6 +697,19 @@ label { display: block; font-weight: 600; margin: 12px 0 4px; }
 .table th, .table td { border-bottom: 1px solid var(--line); padding: 8px 6px; text-align: left; vertical-align: top; }
 .table th { color: var(--muted-text); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; }
 
+/* Question bank groups: class and subject dropdowns. */
+.qgroup { border-top: 1px solid var(--line); padding: 4px 0; }
+.qgroup-sub { border-top: none; margin-left: 16px; }
+.qgroup-summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 1.1rem;
+  padding: 8px 4px;
+  list-style-position: outside;
+}
+.qgroup-summary:hover { color: var(--teal); }
+.qgroup-sub-summary { font-size: 1rem; font-weight: 600; padding: 6px 4px; }
+
 .progress-bar { background: var(--line); border-radius: 999px; height: 8px; overflow: hidden; }
 .progress-bar > div { background: linear-gradient(90deg, var(--teal), var(--amber)); height: 100%; border-radius: 999px; transition: width 0.4s ease; }
 

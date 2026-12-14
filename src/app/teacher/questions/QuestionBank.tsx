@@ -307,28 +307,29 @@ export default function QuestionBank({
         ) : (
           <>
             <p className="small muted">
-              Grouped by class and subject. Tick questions to build an exam set from them.
+              Grouped by class and subject. Click a class, then a subject, to open it.
+              Tick questions to build an exam set from them.
             </p>
-            {groups.map((group) => (
-              <div key={group.classNum ?? "no-class"}>
-                <h3>
+            {groups.map((group, gi) => (
+              <details key={group.classNum ?? "no-class"} open={gi === 0} className="qgroup">
+                <summary className="qgroup-summary">
                   {group.classNum ? `Class ${group.classNum}` : "No class"}{" "}
                   <span className="small muted">
                     ({group.count} question{group.count === 1 ? "" : "s"})
                   </span>
-                </h3>
+                </summary>
                 {group.subjects.map((sg) => (
-                  <div key={sg.subject}>
-                    <h4>
+                  <details key={sg.subject} className="qgroup qgroup-sub">
+                    <summary className="qgroup-summary qgroup-sub-summary">
                       {sg.subject}{" "}
                       <span className="small muted">
                         ({sg.questions.length} question{sg.questions.length === 1 ? "" : "s"})
                       </span>
-                    </h4>
+                    </summary>
                     {questionTable(sg.questions)}
-                  </div>
+                  </details>
                 ))}
-              </div>
+              </details>
             ))}
           </>
         )}
