@@ -1,1 +1,1 @@
-{"regions":["hnd1"],"buildCommand":"node prisma/add-note-file-columns.cjs && npm run build"}
+{"regions":["hnd1"]}
