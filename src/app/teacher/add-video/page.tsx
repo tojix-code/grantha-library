@@ -20,6 +20,9 @@ export default async function AddVideoPage() {
   }
   return (
     <div className="card form-narrow">
+      <p>
+        <Link className="btn small ghost" href="/teacher">← Back to Teacher</Link>
+      </p>
       <h1>Add a video</h1>
       <p className="muted">Share a YouTube lesson for students. An admin will check it before it goes live.</p>
       <VideoForm />

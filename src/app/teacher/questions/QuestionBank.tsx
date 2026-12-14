@@ -151,6 +151,88 @@ export default function QuestionBank({
     router.refresh();
   }
 
+  // Group the visible questions by class (ascending, no class last),
+  // then by subject within each class (alphabetical, no subject last),
+  // so the bank reads as categories instead of one long flat list.
+  const groups = (() => {
+    const byClass = new Map<number | null, Map<string, BankQuestion[]>>();
+    for (const q of questions) {
+      const subjectKey = q.subject?.trim() || "No subject";
+      if (!byClass.has(q.classNum)) byClass.set(q.classNum, new Map());
+      const bySubject = byClass.get(q.classNum)!;
+      if (!bySubject.has(subjectKey)) bySubject.set(subjectKey, []);
+      bySubject.get(subjectKey)!.push(q);
+    }
+    const classKeys = [...byClass.keys()].sort((a, b) =>
+      a === null ? 1 : b === null ? -1 : a - b
+    );
+    return classKeys.map((classNum) => {
+      const bySubject = byClass.get(classNum)!;
+      const subjectKeys = [...bySubject.keys()].sort((a, b) =>
+        a === "No subject" ? 1 : b === "No subject" ? -1 : a.localeCompare(b)
+      );
+      return {
+        classNum,
+        count: [...bySubject.values()].reduce((n, qs) => n + qs.length, 0),
+        subjects: subjectKeys.map((subject) => ({
+          subject,
+          questions: bySubject.get(subject)!,
+        })),
+      };
+    });
+  })();
+
+  function questionTable(rows: BankQuestion[]) {
+    return (
+      <table className="table">
+        <thead>
+          <tr>
+            <th></th>
+            <th>Question</th>
+            <th>Topic</th>
+            <th>Book</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((q) => (
+            <tr key={q.id}>
+              <td>
+                <input type="checkbox" checked={selected.includes(q.id)} onChange={() => toggle(q.id)} aria-label={`Select question ${q.question}`} />
+              </td>
+              <td>
+                {q.question}
+                <div className="small muted">
+                  {q.options.map((o, i) => (
+                    <span key={i}>
+                      {i + 1}. {o}
+                      {i === q.correctIndex ? " ✓" : ""}{" "}
+                    </span>
+                  ))}
+                </div>
+                <div className="small muted">by {q.author?.name ?? "Unknown"}</div>
+              </td>
+              <td>{q.topic}</td>
+              <td>{q.book?.title ?? "—"}</td>
+              <td>
+                <span className="chip">{q.status}</span>
+              </td>
+              <td>
+                {q.authorId === userId && (
+                  <>
+                    <button className="btn small ghost" type="button" onClick={() => startEdit(q)}>Edit</button>{" "}
+                    <button className="btn small danger" type="button" onClick={() => deleteQuestion(q.id)}>Delete</button>
+                  </>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    );
+  }
+
   return (
     <div>
       {error && <div className="error">{error}</div>}
@@ -224,53 +306,30 @@ export default function QuestionBank({
           <p className="muted">No questions match. Add one above, or clear the filters.</p>
         ) : (
           <>
-            <p className="small muted">Tick questions to build an exam set from them.</p>
-            <table className="table">
-              <thead>
-                <tr>
-                  <th></th>
-                  <th>Question</th>
-                  <th>Topic</th>
-                  <th>Book</th>
-                  <th>Status</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody>
-                {questions.map((q) => (
-                  <tr key={q.id}>
-                    <td>
-                      <input type="checkbox" checked={selected.includes(q.id)} onChange={() => toggle(q.id)} aria-label={`Select question ${q.question}`} />
-                    </td>
-                    <td>
-                      {q.question}
-                      <div className="small muted">
-                        {q.options.map((o, i) => (
-                          <span key={i}>
-                            {i + 1}. {o}
-                            {i === q.correctIndex ? " ✓" : ""}{" "}
-                          </span>
-                        ))}
-                      </div>
-                      <div className="small muted">{q.subject ?? ""} {q.classNum ? `· Class ${q.classNum}` : ""} · by {q.author?.name ?? "Unknown"}</div>
-                    </td>
-                    <td>{q.topic}</td>
-                    <td>{q.book?.title ?? "—"}</td>
-                    <td>
-                      <span className="chip">{q.status}</span>
-                    </td>
-                    <td>
-                      {q.authorId === userId && (
-                        <>
-                          <button className="btn small ghost" type="button" onClick={() => startEdit(q)}>Edit</button>{" "}
-                          <button className="btn small danger" type="button" onClick={() => deleteQuestion(q.id)}>Delete</button>
-                        </>
-                      )}
-                    </td>
-                  </tr>
+            <p className="small muted">
+              Grouped by class and subject. Tick questions to build an exam set from them.
+            </p>
+            {groups.map((group) => (
+              <div key={group.classNum ?? "no-class"}>
+                <h3>
+                  {group.classNum ? `Class ${group.classNum}` : "No class"}{" "}
+                  <span className="small muted">
+                    ({group.count} question{group.count === 1 ? "" : "s"})
+                  </span>
+                </h3>
+                {group.subjects.map((sg) => (
+                  <div key={sg.subject}>
+                    <h4>
+                      {sg.subject}{" "}
+                      <span className="small muted">
+                        ({sg.questions.length} question{sg.questions.length === 1 ? "" : "s"})
+                      </span>
+                    </h4>
+                    {questionTable(sg.questions)}
+                  </div>
                 ))}
-              </tbody>
-            </table>
+              </div>
+            ))}
           </>
         )}
       </div>

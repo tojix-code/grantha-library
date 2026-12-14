@@ -20,6 +20,9 @@ export default async function AddNotePage() {
   }
   return (
     <div className="card form-narrow">
+      <p>
+        <Link className="btn small ghost" href="/teacher">← Back to Teacher</Link>
+      </p>
       <h1>Add a study note</h1>
       <p className="muted">Write a short study note for students. An admin will check it before it goes live.</p>
       <NoteForm />

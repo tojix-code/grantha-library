@@ -20,6 +20,9 @@ export default async function AddBookPage() {
   }
   return (
     <div className="card form-narrow">
+      <p>
+        <Link className="btn small ghost" href="/teacher">← Back to Teacher</Link>
+      </p>
       <h1>Add a book</h1>
       <p className="muted">Add a new book for students. An admin will check it before it goes live.</p>
       <BookForm />

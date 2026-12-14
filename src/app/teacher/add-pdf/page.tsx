@@ -19,6 +19,9 @@ export default async function AddPdfPage() {
   }
   return (
     <div className="card form-narrow">
+      <p>
+        <Link className="btn small ghost" href="/teacher">← Back to Teacher</Link>
+      </p>
       <h1>Upload a PDF</h1>
       <p className="muted">
         Upload a PDF textbook or chapter. It becomes a book students read in the 3D reader. An admin will check it before it goes live.

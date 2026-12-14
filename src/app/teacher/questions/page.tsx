@@ -64,6 +64,9 @@ export default async function QuestionsPage({
 
   return (
     <div>
+      <p>
+        <Link className="btn small ghost" href="/teacher">← Back to Teacher</Link>
+      </p>
       <h1>Question bank</h1>
       <p className="muted">
         Add questions, edit or delete your own, and build exam sets. You can see your

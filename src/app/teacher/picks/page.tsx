@@ -35,6 +35,9 @@ export default async function PicksPage() {
 
   return (
     <div>
+      <p>
+        <Link className="btn small ghost" href="/teacher">← Back to Teacher</Link>
+      </p>
       <h1>Teacher&apos;s Picks</h1>
       <p className="muted">
         Recommend books to students. Your picks show on the student dashboard.
