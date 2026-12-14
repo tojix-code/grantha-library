@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import BookmarkButton from "@/components/BookmarkButton";
+import { coverPhotoFor } from "@/components/BookCard";
 
 
 const COVER_CLASS: Record<string, string> = {
@@ -78,9 +79,21 @@ export default async function BookDetailPage({
         </p>
       )}
       <div className="card">
-        <div className={`book-cover ${COVER_CLASS[book.cover] ?? "cover-teal"}`}>
-          {book.glyph}
-        </div>
+        {coverPhotoFor(book.slug, book.cover) ? (
+          <div className="book-cover book-cover-photo">
+            <img
+              className="cover-photo"
+              src={coverPhotoFor(book.slug, book.cover)}
+              alt=""
+            />
+            <span className="cover-class">{book.classLabel}</span>
+            <h3 className="cover-title">{book.title}</h3>
+          </div>
+        ) : (
+          <div className={`book-cover ${COVER_CLASS[book.cover] ?? "cover-teal"}`}>
+            {book.glyph}
+          </div>
+        )}
         <h1>{book.title}</h1>
         <p className="muted">
           {book.author} · {book.classLabel}

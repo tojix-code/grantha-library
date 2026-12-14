@@ -68,6 +68,10 @@ const COVER_PHOTO: Record<string, string> = {
 };
 
 export function coverPhotoFor(slug: string, cover: string): string | undefined {
+  // A teacher-uploaded cover image is stored in the cover field as
+  // its Blob URL. It wins over the stock photos, and the cover box
+  // crops it to the 2:3 cover shape (object-fit: cover).
+  if (/^https:\/\//i.test(cover)) return cover;
   return COVER_PHOTO_BY_SLUG[slug] ?? COVER_PHOTO[cover];
 }
 

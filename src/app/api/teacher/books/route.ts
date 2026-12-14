@@ -37,6 +37,10 @@ export async function POST(req: Request) {
     classNum?: number;
     description?: string;
     chapters?: string;
+    // Optional cover image the teacher uploaded (Blob URL). Stored
+    // in the book's cover field; without it the book gets the plain
+    // colour tile cover.
+    coverUrl?: string;
     // NCERT import: chapters as PDF links instead of typed text.
     // Each entry is one chapter. A chapter is either an NCERT link
     // (the reader shows it in the viewer) or a PDF the teacher
@@ -98,6 +102,28 @@ export async function POST(req: Request) {
         })
     : [];
 
+  // Optional cover image: only an image in this project's own Blob
+  // store is accepted, so the cover field can never point at an
+  // arbitrary external image. Anything else falls back to the
+  // plain colour tile.
+  const cover = (() => {
+    const raw = (body.coverUrl ?? "").trim();
+    if (!raw) return "plain";
+    try {
+      const u = new URL(raw);
+      if (
+        u.protocol === "https:" &&
+        u.hostname.endsWith(".public.blob.vercel-storage.com") &&
+        /\.(jpe?g|png|webp)$/i.test(u.pathname)
+      ) {
+        return raw;
+      }
+    } catch {
+      // fall through to the plain tile
+    }
+    return "plain";
+  })();
+
   if (!title || !author || !language || !subject || !description) {
     return NextResponse.json({ error: "Title, author, language, subject and description are required." }, { status: 400 });
   }
@@ -126,7 +152,7 @@ export async function POST(req: Request) {
       classNum,
       classLabel: `Class ${classNum}`,
       description,
-      cover: "plain",
+      cover,
       status: "PENDING",
       createdById: user.id,
       chapters: {

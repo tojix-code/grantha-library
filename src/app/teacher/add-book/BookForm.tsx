@@ -57,6 +57,10 @@ export default function BookForm() {
    * PDF, so it imports as one chapter; an uploaded copy opens in the
    * 3D reader, otherwise it falls back to the KTBS link. */
   const [ktbsUpload, setKtbsUpload] = useState<ChapterUpload | null>(null);
+  /** Optional cover image. When uploaded, it shows on the book card
+   * in the library, cropped to the 2:3 cover shape. Without one,
+   * the book gets the plain colour tile cover. */
+  const [coverUpload, setCoverUpload] = useState<ChapterUpload | null>(null);
 
   function selectNcert(book: NcertBook) {
     setNcert(book);
@@ -109,6 +113,39 @@ export default function BookForm() {
     }
   }
 
+  async function uploadCover(file: File) {
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setCoverUpload({
+        status: "error",
+        fileName: file.name,
+        message: "Only JPG, PNG or WebP images are accepted.",
+      });
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      setCoverUpload({
+        status: "error",
+        fileName: file.name,
+        message: "The cover image must be 2 MB or smaller.",
+      });
+      return;
+    }
+    setCoverUpload({ status: "uploading", fileName: file.name });
+    try {
+      const blob = await upload(file.name, file, {
+        access: "public",
+        handleUploadUrl: "/api/cover-upload",
+      });
+      setCoverUpload({ status: "done", fileName: file.name, blobUrl: blob.url });
+    } catch {
+      setCoverUpload({
+        status: "error",
+        fileName: file.name,
+        message: "Upload failed. Please try again.",
+      });
+    }
+  }
+
   async function uploadChapter(index: number, file: File) {
     if (file.type !== "application/pdf") {
       setUploads((prev) => ({
@@ -150,6 +187,10 @@ export default function BookForm() {
     e.preventDefault();
     setError("");
     setBusy(true);
+    const coverUrl =
+      coverUpload && coverUpload.status === "done"
+        ? coverUpload.blobUrl
+        : undefined;
     const body =
       source === "ncert" && ncert
         ? {
@@ -159,6 +200,7 @@ export default function BookForm() {
             subject,
             classNum,
             description,
+            coverUrl,
             // Chapters the teacher uploaded open in the 3D reader;
             // the rest keep the NCERT link.
             pdfChapters: ncertChapters(ncert).map((c, i) => {
@@ -178,6 +220,7 @@ export default function BookForm() {
               subject,
               classNum,
               description,
+              coverUrl,
               // A KTBS book is one whole PDF, so one chapter. An
               // uploaded copy opens in the 3D reader; otherwise the
               // chapter keeps the KTBS link.
@@ -191,7 +234,7 @@ export default function BookForm() {
                 },
               ],
             }
-          : { title, author, language, subject, classNum, description, chapters };
+          : { title, author, language, subject, classNum, description, coverUrl, chapters };
     const res = await fetch("/api/teacher/books", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -451,6 +494,55 @@ export default function BookForm() {
       </select>
       <label htmlFor="description">Description</label>
       <textarea id="description" className="input" rows={3} value={description} onChange={(e) => setDescription(e.target.value)} required />
+      <label htmlFor="cover-file">Cover image (optional)</label>
+      <p className="small muted" style={{ margin: "0 0 8px" }}>
+        Add a cover picture for this book, like the photo covers in the
+        library. A tall picture works best; it is cropped to the cover
+        shape automatically. JPG, PNG or WebP, up to 2 MB. Leave it
+        empty and the book gets a plain colour cover.
+      </p>
+      <input
+        id="cover-file"
+        className="input"
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        disabled={coverUpload?.status === "uploading"}
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          if (file) uploadCover(file);
+        }}
+      />
+      {coverUpload?.status === "uploading" && (
+        <p className="small muted" style={{ margin: "6px 0 0" }}>
+          Uploading {coverUpload.fileName}…
+        </p>
+      )}
+      {coverUpload?.status === "error" && (
+        <p className="small" style={{ margin: "6px 0 0", color: "var(--red, #c0392b)" }}>
+          {coverUpload.message}
+        </p>
+      )}
+      {coverUpload?.status === "done" && (
+        <div style={{ marginTop: 12 }}>
+          <p className="small muted" style={{ margin: "0 0 8px" }}>
+            Cover preview, exactly as it will look in the library:
+          </p>
+          <div className="book-cover book-cover-photo">
+            <img className="cover-photo" src={coverUpload.blobUrl} alt="" />
+            <span className="cover-class">Class {classNum}</span>
+            <h3 className="cover-title">{title || "Book title"}</h3>
+          </div>
+          <p style={{ margin: "8px 0 0" }}>
+            <button
+              type="button"
+              className="btn small ghost"
+              onClick={() => setCoverUpload(null)}
+            >
+              Remove cover
+            </button>
+          </p>
+        </div>
+      )}
       {source === "manual" ? (
         <>
           <label htmlFor="chapters">Chapters</label>
@@ -485,7 +577,7 @@ export default function BookForm() {
         <button
           className="btn"
           type="submit"
-          disabled={busy || anyUploading || ktbsUploading || (source === "ncert" && !ncert) || (source === "ktbs" && !ktbs)}
+          disabled={busy || anyUploading || ktbsUploading || coverUpload?.status === "uploading" || (source === "ncert" && !ncert) || (source === "ktbs" && !ktbs)}
         >
           {busy ? "Saving…" : "Submit book for approval"}
         </button>
