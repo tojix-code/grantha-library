@@ -1697,3 +1697,10 @@ html:not(.light) .sidebar-class-chip:hover { color: var(--amber); }
 @media (max-width: 560px) {
   .profile-head-text { padding-top: 8px; }
 }
+
+/* Sidebar links never underline on hover; the background highlight
+   is the hover state there. */
+[data-slot="sidebar"] a:hover,
+[data-slot="sidebar-menu-button"]:hover {
+  text-decoration: none;
+}
