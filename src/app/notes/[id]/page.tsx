@@ -45,9 +45,40 @@ export default async function NoteDetailPage({
       <p className="small muted">
         by {note.author.name} · {note.createdAt.toLocaleDateString("en-IN")}
       </p>
-      <div className="card">
-        <p style={{ whiteSpace: "pre-wrap" }}>{note.body}</p>
-      </div>
+      {note.body && (
+        <div className="card">
+          <p style={{ whiteSpace: "pre-wrap" }}>{note.body}</p>
+        </div>
+      )}
+      {note.fileUrl && (
+        <div className="card">
+          <h2 style={{ marginTop: 0 }}>Attached file</h2>
+          <p>
+            <span className="chip amber">📎 {note.fileName ?? "Attached file"}</span>
+          </p>
+          {/\.pdf$/i.test(note.fileUrl) && (
+            <iframe
+              src={note.fileUrl}
+              title={note.fileName ?? "Attached PDF"}
+              style={{
+                width: "100%",
+                height: "70vh",
+                border: "1px solid var(--line)",
+                borderRadius: 10,
+                marginBottom: 14,
+              }}
+            />
+          )}
+          <p style={{ margin: 0 }}>
+            <a href={note.fileUrl} target="_blank" rel="noreferrer" className="btn small">
+              Open file
+            </a>{" "}
+            <a href={note.fileUrl} download className="btn small ghost">
+              Download
+            </a>
+          </p>
+        </div>
+      )}
     </div>
   );
 }

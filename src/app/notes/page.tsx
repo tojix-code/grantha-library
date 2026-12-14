@@ -127,6 +127,7 @@ export default async function NotesPage({
                 <span className="chip">{n.language}</span>
                 <span className="chip">{n.subject}</span>
                 <span className="chip amber">Class {n.classNum}</span>
+                {n.fileUrl && <span className="chip">📎 Attachment</span>}
               </p>
               <p className="small muted">
                 by {n.author.name} ·{" "}

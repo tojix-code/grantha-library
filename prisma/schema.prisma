@@ -140,6 +140,10 @@ model StudyNote {
   id        String        @id @default(cuid())
   title     String
   body      String
+  // Optional teacher attachment (PDF/PPT/DOC notes for the book),
+  // stored in Vercel Blob. fileName is the original file name.
+  fileUrl   String?
+  fileName  String?
   subject   String
   classNum  Int
   language  String

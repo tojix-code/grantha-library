@@ -153,7 +153,7 @@ export default async function AdminPage() {
   const pendingNoteRows: PendingRow[] = pendingNotes.map((n) => ({
     id: n.id,
     title: n.title,
-    meta: `${n.subject} · Class ${n.classNum} · ${n.language} · by ${n.author.name}`,
+    meta: `${n.subject} · Class ${n.classNum} · ${n.language} · by ${n.author.name}${n.fileName ? ` · 📎 ${n.fileName}` : ""}`,
   }));
   const pendingQuestionRows: PendingRow[] = pendingQuestions.map((q) => ({
     id: q.id,
