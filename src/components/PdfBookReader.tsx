@@ -86,6 +86,7 @@ export default function PdfBookReader({
   const [images, setImages] = useState<(string | null)[]>([]);
   const [ready, setReady] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [loadPct, setLoadPct] = useState<number | null>(null);
   const [error, setError] = useState("");
   const [page, setPage] = useState(0);
   const [portrait, setPortrait] = useState(true);
@@ -126,6 +127,7 @@ export default function PdfBookReader({
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
+    setLoadPct(null);
     setError("");
     setReady(false);
     setNumPages(0);
@@ -141,7 +143,23 @@ export default function PdfBookReader({
     (async () => {
       let pdf: PDFDocumentProxy;
       try {
-        pdf = await pdfjsLib.getDocument({ url: docUrl }).promise;
+        // Range loading stays on (the default): pdf.js fetches the
+        // book in pieces through /api/pdf, so the first pages open
+        // without downloading the whole file. The percentage keeps
+        // the wait from looking stuck on slow connections.
+        const task = pdfjsLib.getDocument({ url: docUrl });
+        task.onProgress = ({
+          loaded,
+          total,
+        }: {
+          loaded: number;
+          total: number;
+        }) => {
+          if (!cancelled && total > 0) {
+            setLoadPct(Math.min(100, Math.round((loaded / total) * 100)));
+          }
+        };
+        pdf = await task.promise;
       } catch {
         if (!cancelled) {
           setError("This PDF could not be opened. Please try again later.");
@@ -354,7 +372,11 @@ export default function PdfBookReader({
           </button>
         </div>
       )}
-      {loading && <p className="muted">Loading the book…</p>}
+      {loading && (
+        <p className="muted">
+          Loading the book…{loadPct !== null ? ` ${loadPct}%` : ""}
+        </p>
+      )}
       {numPages > 0 && (
         <div
           ref={hostRef}

@@ -108,10 +108,18 @@ export async function GET(request: Request) {
     }
   }
 
+  // Forward the reader's Range header so pdf.js can fetch the book
+  // in pieces: the first pages arrive after a small download instead
+  // of waiting for the whole file (textbook PDFs run to many MB).
+  // All the checks above still run on every piece requested.
+  const range = request.headers.get("range");
   let res: Response;
   try {
     res = await fetch(target.toString(), {
-      headers: { Accept: "application/pdf,*/*" },
+      headers: {
+        Accept: "application/pdf,*/*",
+        ...(range ? { Range: range } : {}),
+      },
     });
   } catch {
     return Response.json(
@@ -130,12 +138,20 @@ export async function GET(request: Request) {
   headers.set("Content-Type", "application/pdf");
   // Short cache only: a deleted or unapproved PDF must stop being
   // served promptly, and the database check above runs again on the
-  // next fetch once this entry expires.
+  // next fetch once this entry expires. Partial (206) responses are
+  // kept out of shared caches so a cached piece can never be served
+  // in place of a different piece or the whole file.
   headers.set(
     "Cache-Control",
-    "public, max-age=3600, s-maxage=3600, must-revalidate"
+    res.status === 206
+      ? "private, max-age=3600, must-revalidate"
+      : "public, max-age=3600, s-maxage=3600, must-revalidate"
   );
   const len = res.headers.get("content-length");
   if (len) headers.set("Content-Length", len);
-  return new Response(res.body, { status: 200, headers });
+  const acceptRanges = res.headers.get("accept-ranges");
+  if (acceptRanges) headers.set("Accept-Ranges", acceptRanges);
+  const contentRange = res.headers.get("content-range");
+  if (contentRange) headers.set("Content-Range", contentRange);
+  return new Response(res.body, { status: res.status, headers });
 }
