@@ -55,6 +55,11 @@ export type SidebarExtras = {
     cover: string;
     glyph: string;
   } | null;
+  pending: {
+    count: number;
+    latestTitle: string | null;
+    latestBy: string | null;
+  } | null;
 };
 
 export default function Sidebar({
@@ -116,6 +121,13 @@ export default function Sidebar({
                     <Link href={item.href}>
                       {item.icon}
                       <span>{item.label}</span>
+                      {extras?.pending &&
+                        ((item.href === "/admin" && me.role === "ADMIN") ||
+                          (item.href === "/teacher" && me.role === "TEACHER")) && (
+                          <span className="sidebar-nav-badge">
+                            {extras.pending.count}
+                          </span>
+                        )}
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -124,8 +136,45 @@ export default function Sidebar({
           </SidebarGroupContent>
         </SidebarGroup>
 
-        {extras && (extras.continueReading || extras.newestBook) && (
+        {extras && (extras.pending || extras.continueReading || extras.newestBook) && (
           <div className="sidebar-extras group-data-[collapsible=icon]:hidden">
+            {extras.pending && (
+              <Link
+                href={me.role === "ADMIN" ? "/admin" : "/teacher"}
+                className="sidebar-pending"
+              >
+                <span className="sidebar-pending-bell" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+                    <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+                  </svg>
+                  <span className="sidebar-pending-count">
+                    {extras.pending.count}
+                  </span>
+                </span>
+                <span className="sidebar-feature-text">
+                  <span className="sidebar-extra-label">
+                    {me.role === "ADMIN"
+                      ? "Pending approvals"
+                      : "Awaiting approval"}
+                  </span>
+                  <span className="sidebar-extra-title">
+                    {extras.pending.count}{" "}
+                    {extras.pending.count === 1 ? "item" : "items"} waiting
+                  </span>
+                  <span className="sidebar-extra-meta">
+                    {extras.pending.latestTitle
+                      ? `Latest: ${extras.pending.latestTitle}${
+                          extras.pending.latestBy
+                            ? ` by ${extras.pending.latestBy}`
+                            : ""
+                        } · `
+                      : ""}
+                    {me.role === "ADMIN" ? "Review now →" : "View →"}
+                  </span>
+                </span>
+              </Link>
+            )}
             {(() => {
               const book = extras.continueReading ?? extras.newestBook!;
               const continuing = Boolean(extras.continueReading);

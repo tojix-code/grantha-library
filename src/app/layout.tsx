@@ -92,7 +92,7 @@ export default async function RootLayout({
   let extras: SidebarExtras | null = null;
   if (user) {
     try {
-      const [latestProgress, newestBook] = await Promise.all([
+      const [latestProgress, newestBook, pending] = await Promise.all([
         prisma.readingProgress.findFirst({
           where: { userId: user.id },
           include: {
@@ -114,6 +114,49 @@ export default async function RootLayout({
           select: { slug: true, title: true, classLabel: true, cover: true, glyph: true },
           orderBy: { createdAt: "desc" },
         }),
+        // Approval notification: admins see everything waiting, teachers
+        // see their own books still waiting for approval.
+        (async () => {
+          if (user.role === "ADMIN") {
+            const [books, videos, notes, questions, sets, latest] =
+              await Promise.all([
+                prisma.book.count({ where: { status: "PENDING" } }),
+                prisma.video.count({ where: { status: "PENDING" } }),
+                prisma.studyNote.count({ where: { status: "PENDING" } }),
+                prisma.question.count({ where: { status: "PENDING" } }),
+                prisma.examSet.count({ where: { status: "PENDING" } }),
+                prisma.book.findFirst({
+                  where: { status: "PENDING" },
+                  select: { title: true, createdBy: { select: { name: true } } },
+                  orderBy: { createdAt: "desc" },
+                }),
+              ]);
+            const count = books + videos + notes + questions + sets;
+            return count > 0
+              ? {
+                  count,
+                  latestTitle: latest?.title ?? null,
+                  latestBy: latest?.createdBy?.name ?? null,
+                }
+              : null;
+          }
+          if (user.role === "TEACHER") {
+            const [count, latest] = await Promise.all([
+              prisma.book.count({
+                where: { status: "PENDING", createdById: user.id },
+              }),
+              prisma.book.findFirst({
+                where: { status: "PENDING", createdById: user.id },
+                select: { title: true },
+                orderBy: { createdAt: "desc" },
+              }),
+            ]);
+            return count > 0
+              ? { count, latestTitle: latest?.title ?? null, latestBy: null }
+              : null;
+          }
+          return null;
+        })(),
       ]);
       const totalChapters = latestProgress?.book._count.chapters ?? 0;
       const readChapters = latestProgress?.chaptersRead.length ?? 0;
@@ -135,6 +178,7 @@ export default async function RootLayout({
               }
             : null,
         newestBook,
+        pending,
       };
     } catch (error) {
       console.error("[layout] Failed to load sidebar extras", error);

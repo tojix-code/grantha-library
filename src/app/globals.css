@@ -1704,3 +1704,64 @@ html:not(.light) .sidebar-class-chip:hover { color: var(--amber); }
 [data-slot="sidebar-menu-button"]:hover {
   text-decoration: none;
 }
+
+/* Pending approvals notification card + nav badge. */
+.sidebar-pending {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  border: 1px solid var(--amber);
+  border-radius: 14px;
+  background: var(--amber-light);
+  padding: 12px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+html:not(.light) .sidebar-pending { background: rgba(212, 160, 23, 0.12); }
+.sidebar-pending:hover {
+  text-decoration: none;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+}
+.sidebar-pending-bell {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--amber);
+  color: var(--on-amber);
+  flex-shrink: 0;
+}
+.sidebar-pending-count {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #b91c1c;
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--card);
+}
+.sidebar-nav-badge {
+  margin-left: auto;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #b91c1c;
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
