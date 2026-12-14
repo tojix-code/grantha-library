@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { upload } from "@vercel/blob/client";
 import { authClient } from "@/lib/auth-client";
+import { toast } from "@/components/Toaster";
 
 const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const MAX_BYTES = 2 * 1024 * 1024;
@@ -11,7 +12,14 @@ const MAX_BYTES = 2 * 1024 * 1024;
 export default function ProfileForm({
   user,
 }: {
-  user: { id: string; name: string; email: string; image: string | null };
+  user: {
+    id: string;
+    name: string;
+    email: string;
+    image: string | null;
+    role: "STUDENT" | "TEACHER" | "ADMIN";
+    points: number;
+  };
 }) {
   const router = useRouter();
   const [name, setName] = useState(user.name);
@@ -92,6 +100,7 @@ export default function ProfileForm({
         return;
       }
       setStatus("Saved.");
+      toast("Profile saved");
       setBusy(false);
       // A full reload, not router.refresh(): the sidebar lives in the
       // root layout, and a soft refresh does not reliably re-render it
@@ -104,52 +113,56 @@ export default function ProfileForm({
     }
   }
 
+  const roleLabel =
+    user.role === "ADMIN" ? "Admin" : user.role === "TEACHER" ? "Teacher" : "Student";
+
   return (
-    <form onSubmit={submit} style={{ maxWidth: 480 }}>
+    <form onSubmit={submit} className="profile-form">
+      <div className="profile-head">
+        {shownImage ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={shownImage} alt="Your profile photo" className="profile-avatar" />
+        ) : (
+          <span className="avatar profile-avatar profile-avatar-letter" aria-hidden="true">
+            {initial}
+          </span>
+        )}
+        <div className="profile-head-text">
+          <h1>{name.trim() || user.name}</h1>
+          <p className="muted" style={{ margin: "2px 0 8px" }}>
+            {user.email}
+          </p>
+          <p style={{ margin: 0 }}>
+            <span className="chip amber">{roleLabel}</span>{" "}
+            <span className="chip">{user.points} points</span>
+          </p>
+        </div>
+      </div>
+
       {error && <div className="error">{error}</div>}
       {status && <p className="small muted">{status}</p>}
 
       <label>Profile photo</label>
-      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-        {shownImage ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={shownImage}
-            alt="Your profile photo"
-            style={{ width: 72, height: 72, borderRadius: "50%", objectFit: "cover" }}
-          />
-        ) : (
-          <span
-            className="avatar"
-            aria-hidden="true"
-            style={{ width: 72, height: 72, fontSize: "1.8rem" }}
-          >
-            {initial}
-          </span>
+      <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+        <label htmlFor="photo" className="btn ghost small" style={{ cursor: "pointer" }}>
+          Choose a photo
+        </label>
+        <input
+          id="photo"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          onChange={pickFile}
+          // Visually hidden but still in the layout: a display:none
+          // file input cannot be triggered by its label in some
+          // browsers, and automation cannot target it either.
+          style={{ position: "absolute", width: 1, height: 1, opacity: 0, overflow: "hidden" }}
+        />
+        {shownImage && (
+          <button type="button" className="btn ghost small" onClick={removePhoto}>
+            Remove photo
+          </button>
         )}
-        <div>
-          <label htmlFor="photo" className="btn ghost small" style={{ cursor: "pointer" }}>
-            Choose a photo
-          </label>
-          <input
-            id="photo"
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            onChange={pickFile}
-            // Visually hidden but still in the layout: a display:none
-            // file input cannot be triggered by its label in some
-            // browsers, and automation cannot target it either.
-            style={{ position: "absolute", width: 1, height: 1, opacity: 0, overflow: "hidden" }}
-          />
-          {shownImage && (
-            <button type="button" className="btn ghost small" onClick={removePhoto} style={{ marginLeft: 8 }}>
-              Remove photo
-            </button>
-          )}
-          <p className="small muted" style={{ marginTop: 6 }}>
-            JPG, PNG or WebP, up to 2 MB.
-          </p>
-        </div>
+        <span className="small muted">JPG, PNG or WebP, up to 2 MB.</span>
       </div>
 
       <label htmlFor="name">Name</label>
@@ -165,9 +178,11 @@ export default function ProfileForm({
       <label htmlFor="email">Email</label>
       <input id="email" className="input" value={user.email} disabled />
 
-      <button type="submit" className="btn" disabled={busy} style={{ marginTop: 16 }}>
-        {busy ? "Saving…" : "Save profile"}
-      </button>
+      <div className="profile-actions">
+        <button type="submit" className="btn amber" disabled={busy}>
+          {busy ? "Saving…" : "Save profile"}
+        </button>
+      </div>
     </form>
   );
 }
