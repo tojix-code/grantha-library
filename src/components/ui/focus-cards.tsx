@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { cn } from "@/lib/utils";
 
 export const Card = React.memo(
@@ -18,10 +19,12 @@ export const Card = React.memo(
   }) => {
     const inner = (
       <>
-        <img
+        <Image
           src={card.src}
           alt={card.title}
-          className="object-cover absolute inset-0"
+          width={600}
+          height={900}
+          className="object-cover absolute inset-0 h-full w-full"
         />
         {/* Title is always visible: on touch devices there is no hover,
             so a hover-only title left the books nameless. A dark gradient

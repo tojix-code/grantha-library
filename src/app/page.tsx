@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import BookCard, { coverPhotoFor } from "@/components/BookCard";
@@ -223,10 +224,13 @@ export default async function HomePage() {
             )}
           </p>
         </div>
-        <img
+        <Image
           className="hero-photo"
           src={HERO_PHOTO}
           alt="School children reading books in a library"
+          width={640}
+          height={480}
+          priority
         />
       </div>
 

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { Card, CardContent } from "@/components/ui/card";
 import Progress from "@/components/ui/progress";
 
@@ -110,7 +111,7 @@ export default function BookCard({
             className={`book-cover ${photo ? "book-cover-photo" : COVER_CLASS[cover] ?? "cover-teal"}`}
           >
             {photo && (
-              <img className="cover-photo" src={photo} alt="" loading="lazy" />
+              <Image className="cover-photo" src={photo} alt="" width={256} height={384} loading="lazy" />
             )}
             <span className="cover-class">{classLabel}</span>
             <h3 className="cover-title">{title}</h3>

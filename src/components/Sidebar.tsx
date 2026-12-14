@@ -6,6 +6,7 @@
 // (SidebarTrigger in the layout header toggles it); on mobile it becomes
 // a Sheet opened by the same trigger.
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import {
   BookOpen,
@@ -190,8 +191,7 @@ export default function Sidebar({
                 >
                   {photo ? (
                     <span className="book-cover book-cover-photo sidebar-feature-cover">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img className="cover-photo" src={photo} alt="" />
+                      <Image className="cover-photo" src={photo} alt="" width={104} height={156} />
                     </span>
                   ) : (
                     <span

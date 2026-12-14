@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { upload } from "@vercel/blob/client";
 import { authClient } from "@/lib/auth-client";
 import { toast } from "@/components/Toaster";
+import { resizeImage } from "@/lib/resize-image";
 
 const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const MAX_BYTES = 2 * 1024 * 1024;
@@ -72,9 +73,10 @@ export default function ProfileForm({
       let image: string | null | undefined;
       if (file) {
         setStatus("Uploading the photo…");
+        const resized = await resizeImage(file, 512);
         const blob = await upload(
-          `profile-pictures/${user.id}-${Date.now()}-${file.name}`,
-          file,
+          `profile-pictures/${user.id}-${Date.now()}-${resized.name}`,
+          resized,
           { access: "public", handleUploadUrl: "/api/profile-picture-upload" }
         );
         image = blob.url;

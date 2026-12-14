@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -72,11 +73,7 @@ export default async function BookDetailPage({
         <div className="book-detail">
           {coverPhotoFor(book.slug, book.cover) ? (
             <div className="book-cover book-cover-photo">
-              <img
-                className="cover-photo"
-                src={coverPhotoFor(book.slug, book.cover)}
-                alt=""
-              />
+              <Image className="cover-photo" src={coverPhotoFor(book.slug, book.cover)!} alt="" width={360} height={540} />
               <span className="cover-class">{book.classLabel}</span>
               <h3 className="cover-title">{book.title}</h3>
             </div>

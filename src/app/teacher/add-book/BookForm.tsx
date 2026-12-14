@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { upload } from "@vercel/blob/client";
 import NcertPicker, { type NcertBook } from "./NcertPicker";
 import KtbsPicker, { type KtbsBook } from "./KtbsPicker";
+import { resizeImage } from "@/lib/resize-image";
 
 const LANGUAGES = ["Kannada", "Hindi", "English"];
 
@@ -132,7 +133,8 @@ export default function BookForm() {
     }
     setCoverUpload({ status: "uploading", fileName: file.name });
     try {
-      const blob = await upload(file.name, file, {
+      const resized = await resizeImage(file, 600);
+      const blob = await upload(resized.name, resized, {
         access: "public",
         handleUploadUrl: "/api/cover-upload",
       });
