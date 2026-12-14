@@ -3,7 +3,6 @@ import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getLeaderboard } from "@/lib/gamification";
 import BookCard from "@/components/BookCard";
-import QotdCard from "@/components/QotdCard";
 import PicksShelf from "@/components/PicksShelf";
 import StreakBadges from "@/components/StreakBadges";
 import {
@@ -186,7 +185,6 @@ export default async function DashboardPage() {
         </Card>
       )}
 
-      <QotdCard />
       <PicksShelf />
       <StreakBadges userId={user.id} />
 
