@@ -1641,3 +1641,51 @@ html:not(.light) .sidebar-rank { background: rgba(212, 160, 23, 0.18); color: va
 .sidebar-reader.me .sidebar-reader-name { color: var(--amber-dark); }
 html:not(.light) .sidebar-reader.me .sidebar-reader-name { color: var(--amber); }
 .sidebar-reader-pts { color: var(--muted-text); font-size: 0.82rem; font-weight: 700; }
+
+/* Sidebar featured book + class chips (replaces stats/readers). */
+.sidebar-feature {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  padding: 12px;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+.sidebar-feature:hover {
+  text-decoration: none;
+  border-color: var(--amber);
+  transform: translateY(-2px);
+}
+.sidebar-feature-cover {
+  width: 52px;
+  flex-shrink: 0;
+  border-radius: 4px 8px 8px 4px;
+}
+.sidebar-feature-cover .cover-glyph { font-size: 1.3rem; }
+.sidebar-feature-text { min-width: 0; flex: 1; }
+.sidebar-classes-label { margin: 2px 2px 8px; }
+.sidebar-class-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+.sidebar-class-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 38px;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 0.9rem;
+  transition: border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+.sidebar-class-chip:hover {
+  text-decoration: none;
+  border-color: var(--amber);
+  color: var(--amber-dark);
+  transform: translateY(-2px);
+}
+html:not(.light) .sidebar-class-chip:hover { color: var(--amber); }

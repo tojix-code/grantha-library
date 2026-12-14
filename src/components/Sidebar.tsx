@@ -22,6 +22,7 @@ import { authClient } from "@/lib/auth-client";
 import { BookMark } from "./HeaderClient";
 import type { HeaderMe } from "./HeaderClient";
 import ThemeToggle from "./ThemeToggle";
+import { coverPhotoFor, COVER_CLASS } from "./BookCard";
 import {
   Sidebar as ShadcnSidebar,
   SidebarContent,
@@ -40,15 +41,20 @@ export type SidebarExtras = {
   continueReading: {
     slug: string;
     title: string;
+    cover: string;
+    glyph: string;
+    classLabel: string;
     readChapters: number;
     totalChapters: number;
     pct: number;
   } | null;
-  newestBook: { slug: string; title: string; classLabel: string } | null;
-  booksStarted: number;
-  quizzesDone: number;
-  savedCount: number;
-  topReaders: { id: string; name: string; points: number }[];
+  newestBook: {
+    slug: string;
+    title: string;
+    classLabel: string;
+    cover: string;
+    glyph: string;
+  } | null;
 };
 
 export default function Sidebar({
@@ -118,78 +124,80 @@ export default function Sidebar({
           </SidebarGroupContent>
         </SidebarGroup>
 
-        {extras && (
+        {extras && (extras.continueReading || extras.newestBook) && (
           <div className="sidebar-extras group-data-[collapsible=icon]:hidden">
-            {extras.continueReading ? (
-              <Link
-                href={`/library/${extras.continueReading.slug}/read`}
-                className="sidebar-extra-card"
-              >
-                <span className="sidebar-extra-label">Continue reading</span>
-                <span className="sidebar-extra-title">
-                  {extras.continueReading.title}
-                </span>
-                <span className="progress-bar sidebar-extra-progress">
-                  <span style={{ width: `${extras.continueReading.pct}%` }} />
-                </span>
-                <span className="sidebar-extra-meta">
-                  {extras.continueReading.readChapters} of{" "}
-                  {extras.continueReading.totalChapters} chapters ·{" "}
-                  {extras.continueReading.pct}% · Resume →
-                </span>
-              </Link>
-            ) : extras.newestBook ? (
-              <Link
-                href={`/library/${extras.newestBook.slug}`}
-                className="sidebar-extra-card"
-              >
-                <span className="sidebar-extra-label">New in the library</span>
-                <span className="sidebar-extra-title">
-                  {extras.newestBook.title}
-                </span>
-                <span className="sidebar-extra-meta">
-                  {extras.newestBook.classLabel} · Open book →
-                </span>
-              </Link>
-            ) : null}
+            {(() => {
+              const book = extras.continueReading ?? extras.newestBook!;
+              const continuing = Boolean(extras.continueReading);
+              const photo = coverPhotoFor(book.slug, book.cover);
+              return (
+                <Link
+                  href={
+                    continuing
+                      ? `/library/${book.slug}/read`
+                      : `/library/${book.slug}`
+                  }
+                  className="sidebar-feature"
+                >
+                  {photo ? (
+                    <span className="book-cover book-cover-photo sidebar-feature-cover">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img className="cover-photo" src={photo} alt="" />
+                    </span>
+                  ) : (
+                    <span
+                      className={`book-cover sidebar-feature-cover ${COVER_CLASS[book.cover] ?? "cover-teal"}`}
+                    >
+                      <span className="cover-glyph" aria-hidden="true">
+                        {book.glyph}
+                      </span>
+                    </span>
+                  )}
+                  <span className="sidebar-feature-text">
+                    <span className="sidebar-extra-label">
+                      {continuing ? "Continue reading" : "New in the library"}
+                    </span>
+                    <span className="sidebar-extra-title">{book.title}</span>
+                    {extras.continueReading ? (
+                      <>
+                        <span className="progress-bar sidebar-extra-progress">
+                          <span
+                            style={{ width: `${extras.continueReading.pct}%` }}
+                          />
+                        </span>
+                        <span className="sidebar-extra-meta">
+                          {extras.continueReading.readChapters} of{" "}
+                          {extras.continueReading.totalChapters} chapters ·{" "}
+                          {extras.continueReading.pct}% · Resume →
+                        </span>
+                      </>
+                    ) : (
+                      <span className="sidebar-extra-meta">
+                        {book.classLabel} · Open book →
+                      </span>
+                    )}
+                  </span>
+                </Link>
+              );
+            })()}
 
-            <div className="sidebar-stats">
-              <div className="sidebar-stat">
-                <b>{me.points}</b>
-                <span>Points</span>
-              </div>
-              <div className="sidebar-stat">
-                <b>{extras.booksStarted}</b>
-                <span>Books</span>
-              </div>
-              <div className="sidebar-stat">
-                <b>{extras.quizzesDone}</b>
-                <span>Quizzes</span>
-              </div>
-              <div className="sidebar-stat">
-                <b>{extras.savedCount}</b>
-                <span>Saved</span>
+            <div>
+              <span className="sidebar-extra-label sidebar-classes-label">
+                Browse by class
+              </span>
+              <div className="sidebar-class-chips">
+                {[6, 7, 8, 9, 10, 11, 12].map((n) => (
+                  <Link
+                    key={n}
+                    href={`/library?classNum=${n}`}
+                    className="sidebar-class-chip"
+                    aria-label={`Class ${n} books`}
+                  >
+                    {n}
+                  </Link>
+                ))}
               </div>
             </div>
-
-            {extras.topReaders.length > 0 && (
-              <div className="sidebar-extra-card static">
-                <span className="sidebar-extra-label">Top readers</span>
-                {extras.topReaders.map((reader, i) => (
-                  <span
-                    key={reader.id}
-                    className={`sidebar-reader${reader.id === me.id ? " me" : ""}`}
-                  >
-                    <span className="sidebar-rank">{i + 1}</span>
-                    <span className="sidebar-reader-name">{reader.name}</span>
-                    <span className="sidebar-reader-pts">{reader.points} pts</span>
-                  </span>
-                ))}
-                <Link href="/results" className="sidebar-extra-meta sidebar-extra-link">
-                  Full leaderboard →
-                </Link>
-              </div>
-            )}
           </div>
         )}
       </SidebarContent>

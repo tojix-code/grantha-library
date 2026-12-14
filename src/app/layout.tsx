@@ -16,7 +16,6 @@ import {
 } from "@/components/ui/sidebar";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { getLeaderboard } from "@/lib/gamification";
 import type { SidebarExtras } from "@/components/Sidebar";
 
 const inter = Inter({
@@ -87,36 +86,35 @@ export default async function RootLayout({
     ? { id: user.id, name: user.name, image: user.image, role: user.role, points: user.points }
     : null;
 
-  // Sidebar extras: continue reading, your numbers, top readers.
-  // Small parallel queries so the sidebar never looks empty.
+  // Sidebar extra: one featured book card (continue reading, or the
+  // newest book). Small parallel queries so the sidebar never looks
+  // empty without slowing every page down.
   let extras: SidebarExtras | null = null;
   if (user) {
     try {
-      const [latestProgress, booksStarted, quizzesDone, savedCount, topReaders, newestBook] =
-        await Promise.all([
-          prisma.readingProgress.findFirst({
-            where: { userId: user.id },
-            include: {
-              book: {
-                select: {
-                  slug: true,
-                  title: true,
-                  _count: { select: { chapters: true } },
-                },
+      const [latestProgress, newestBook] = await Promise.all([
+        prisma.readingProgress.findFirst({
+          where: { userId: user.id },
+          include: {
+            book: {
+              select: {
+                slug: true,
+                title: true,
+                cover: true,
+                glyph: true,
+                classLabel: true,
+                _count: { select: { chapters: true } },
               },
             },
-            orderBy: { updatedAt: "desc" },
-          }),
-          prisma.readingProgress.count({ where: { userId: user.id } }),
-          prisma.quizAttempt.count({ where: { userId: user.id } }),
-          prisma.bookmark.count({ where: { userId: user.id } }),
-          getLeaderboard(3),
-          prisma.book.findFirst({
-            where: { status: "APPROVED" },
-            select: { slug: true, title: true, classLabel: true },
-            orderBy: { createdAt: "desc" },
-          }),
-        ]);
+          },
+          orderBy: { updatedAt: "desc" },
+        }),
+        prisma.book.findFirst({
+          where: { status: "APPROVED" },
+          select: { slug: true, title: true, classLabel: true, cover: true, glyph: true },
+          orderBy: { createdAt: "desc" },
+        }),
+      ]);
       const totalChapters = latestProgress?.book._count.chapters ?? 0;
       const readChapters = latestProgress?.chaptersRead.length ?? 0;
       extras = {
@@ -125,6 +123,9 @@ export default async function RootLayout({
             ? {
                 slug: latestProgress.book.slug,
                 title: latestProgress.book.title,
+                cover: latestProgress.book.cover,
+                glyph: latestProgress.book.glyph,
+                classLabel: latestProgress.book.classLabel,
                 readChapters,
                 totalChapters,
                 pct:
@@ -134,14 +135,6 @@ export default async function RootLayout({
               }
             : null,
         newestBook,
-        booksStarted,
-        quizzesDone,
-        savedCount,
-        topReaders: topReaders.map((r) => ({
-          id: r.id,
-          name: r.name,
-          points: r.points,
-        })),
       };
     } catch (error) {
       console.error("[layout] Failed to load sidebar extras", error);
