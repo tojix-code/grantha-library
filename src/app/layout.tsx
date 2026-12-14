@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Inter, Noto_Sans_Kannada, Noto_Sans_Devanagari } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
 import Header from "@/components/Header";
@@ -17,6 +17,20 @@ import { getCurrentUser } from "@/lib/auth";
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
+});
+
+// Kannada and Hindi (Devanagari) text gets proper fonts instead of
+// whatever the device happens to have. Browsers fall back per
+// character, so Latin stays Inter and Kannada/Hindi use Noto Sans.
+const notoKannada = Noto_Sans_Kannada({
+  variable: "--font-noto-kannada",
+  subsets: ["kannada"],
+  display: "swap",
+});
+const notoDevanagari = Noto_Sans_Devanagari({
+  variable: "--font-noto-devanagari",
+  subsets: ["devanagari"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -44,7 +58,7 @@ function SiteFooter({ loggedIn }: { loggedIn: boolean }) {
           for Government Schools
         </p>
         <p>
-          Built with Next.js, Prisma and Supabase · Classes 6 to 12 ·
+          Free e-books, video lessons and quizzes for Classes 6 to 12 ·
           Kannada, Hindi and English
         </p>
       </div>
@@ -61,7 +75,7 @@ export default async function RootLayout({
     : null;
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={inter.variable}>
+      <body className={`${inter.variable} ${notoKannada.variable} ${notoDevanagari.variable}`}>
         {/* Apply the saved theme before first paint, so light-theme
             users do not see a dark flash on every full load. The
             ThemeProvider then reads the class set here. */}

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import BookCard from "@/components/BookCard";
+import FilterSelect from "./FilterSelect";
 
 
 type SearchParams = {
@@ -70,6 +71,28 @@ export default async function LibraryPage({
     new Map(allApproved.map((b) => [b.classNum, b.classLabel])).entries()
   ).sort((a, b) => a[0] - b[0]);
 
+  // Link that keeps the other filters but removes one, for the
+  // removable filter tags under the search bar.
+  function hrefWithout(remove: "language" | "subject" | "classNum" | "q"): string {
+    const params = new URLSearchParams();
+    if (language && remove !== "language") params.set("language", language);
+    if (subject && remove !== "subject") params.set("subject", subject);
+    if (!Number.isNaN(classNum) && remove !== "classNum")
+      params.set("classNum", String(classNum));
+    if (q && remove !== "q") params.set("q", q);
+    if (sort !== "title") params.set("sort", sort);
+    const s = params.toString();
+    return s ? `/library?${s}` : "/library";
+  }
+  const activeTags: { label: string; href: string }[] = [
+    ...(q ? [{ label: `"${q}"`, href: hrefWithout("q") }] : []),
+    ...(language ? [{ label: language, href: hrefWithout("language") }] : []),
+    ...(subject ? [{ label: subject, href: hrefWithout("subject") }] : []),
+    ...(!Number.isNaN(classNum)
+      ? [{ label: `Class ${classNum}`, href: hrefWithout("classNum") }]
+      : []),
+  ];
+
   return (
     <div>
       <h1>Library</h1>
@@ -93,32 +116,31 @@ export default async function LibraryPage({
           </div>
           <div className="search-filter">
             <label htmlFor="language">Language</label>
-            <select id="language" name="language" className="input" defaultValue={language}>
+            <FilterSelect id="language" name="language" defaultValue={language}>
               <option value="">All languages</option>
               {languages.map((lang) => (
                 <option key={lang} value={lang}>
                   {lang}
                 </option>
               ))}
-            </select>
+            </FilterSelect>
           </div>
           <div className="search-filter">
             <label htmlFor="subject">Subject</label>
-            <select id="subject" name="subject" className="input" defaultValue={subject}>
+            <FilterSelect id="subject" name="subject" defaultValue={subject}>
               <option value="">All subjects</option>
               {subjects.map((sub) => (
                 <option key={sub} value={sub}>
                   {sub}
                 </option>
               ))}
-            </select>
+            </FilterSelect>
           </div>
           <div className="search-filter">
             <label htmlFor="classNum">Class</label>
-            <select
+            <FilterSelect
               id="classNum"
               name="classNum"
-              className="input"
               defaultValue={Number.isNaN(classNum) ? "" : String(classNum)}
             >
               <option value="">All classes</option>
@@ -127,17 +149,17 @@ export default async function LibraryPage({
                   {label}
                 </option>
               ))}
-            </select>
+            </FilterSelect>
           </div>
           <div className="search-sort">
             <label htmlFor="sort">Sort by</label>
-            <select id="sort" name="sort" className="input" defaultValue={sort}>
+            <FilterSelect id="sort" name="sort" defaultValue={sort}>
               {SORTS.map((s) => (
                 <option key={s.value} value={s.value}>
                   {s.label}
                 </option>
               ))}
-            </select>
+            </FilterSelect>
           </div>
           <div>
             <button className="btn" type="submit">
@@ -151,6 +173,22 @@ export default async function LibraryPage({
           </div>
         </div>
       </form>
+
+      {activeTags.length > 0 && (
+        <div className="filter-tags" aria-label="Active filters">
+          <span className="small muted">Showing:</span>
+          {activeTags.map((tag) => (
+            <Link
+              key={tag.label}
+              href={tag.href}
+              className="filter-tag"
+              aria-label={`Remove filter ${tag.label}`}
+            >
+              {tag.label} <span className="filter-tag-x" aria-hidden="true">✕</span>
+            </Link>
+          ))}
+        </div>
+      )}
 
       {books.length === 0 ? (
         <div className="card empty-state">

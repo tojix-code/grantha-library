@@ -274,6 +274,7 @@ export default function QuizRunner({
           <button
             key={oi}
             type="button"
+            aria-pressed={answers[index] === oi}
             className={`quiz-option${answers[index] === oi ? " selected" : ""}`}
             onClick={() =>
               setAnswers((prev) => {

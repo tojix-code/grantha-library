@@ -126,7 +126,7 @@ export default async function BookDetailPage({
             Read
           </Link>{" "}
           {book._count.questions > 0 && (
-            <Link href={`/quiz/${slug}`} className="btn amber">
+            <Link href={`/quiz/${slug}`} className="btn outline-amber">
               Take quiz
             </Link>
           )}{" "}

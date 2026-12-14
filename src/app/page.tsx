@@ -81,9 +81,10 @@ export default async function HomePage() {
     cover: string;
     _count: { chapters: number; questions: number };
   }> = [];
+  let classCounts: Record<number, number> = {};
 
   try {
-    const [books, questions, videos, languages, recentBooks] =
+    const [books, questions, videos, languages, recentBooks, byClass] =
       await Promise.all([
         prisma.book.count({ where: { status: "APPROVED" } }),
         prisma.question.count({ where: { status: "APPROVED" } }),
@@ -99,6 +100,11 @@ export default async function HomePage() {
           orderBy: { createdAt: "desc" },
           take: 4,
         }),
+        prisma.book.groupBy({
+          by: ["classNum"],
+          where: { status: "APPROVED" },
+          _count: { _all: true },
+        }),
       ]);
 
     bookCount = books;
@@ -106,6 +112,9 @@ export default async function HomePage() {
     videoCount = videos;
     languageCount = languages.length;
     featuredBooks = recentBooks;
+    classCounts = Object.fromEntries(
+      byClass.map((row) => [row.classNum, row._count._all])
+    );
   } catch (error) {
     console.error("[home] Failed to load library overview", error);
   }
@@ -231,6 +240,31 @@ export default async function HomePage() {
           </Card>
         ))}
       </div>
+
+      <section aria-labelledby="browse-class-title" style={{ marginTop: 28 }}>
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">One tap to your books</p>
+            <h2 id="browse-class-title">Browse by class</h2>
+          </div>
+        </div>
+        <div className="class-tiles">
+          {[6, 7, 8, 9, 10, 11, 12].map((n) => (
+            <Link
+              key={n}
+              href={`/library?classNum=${n}`}
+              className="class-tile"
+              aria-label={`Class ${n} books`}
+            >
+              <span className="class-num">{n}</span>
+              <span className="class-name">Class {n}</span>
+              <span className="class-count">
+                {classCounts[n] ?? 0} book{(classCounts[n] ?? 0) === 1 ? "" : "s"}
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
 
       {featuredBooks.length > 0 && (
         <section className="featured-section" aria-labelledby="featured-title">

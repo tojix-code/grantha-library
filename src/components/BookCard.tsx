@@ -120,9 +120,8 @@ export default function BookCard({
             )}
           </div>
           <div className="book-info">
-            <p className="small muted">
-              {author} · {classLabel}
-            </p>
+            <h3 className="book-info-title">{title}</h3>
+            <p className="small muted">{author}</p>
             <p>
               {chips.map((chip) => (
                 <span key={chip} className="chip">
@@ -147,7 +146,7 @@ export default function BookCard({
                 Open book
               </Link>{" "}
               {questionCount > 0 && (
-                <Link href={`/quiz/${slug}`} className="btn small ghost">
+                <Link href={`/quiz/${slug}`} className="btn small outline-amber">
                   Take quiz
                 </Link>
               )}

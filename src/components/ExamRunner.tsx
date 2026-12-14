@@ -313,6 +313,8 @@ export default function ExamRunner({
         {q.options.map((opt, i) => (
           <button
             key={i}
+            type="button"
+            aria-pressed={answers[current] === i}
             className={
               "quiz-option" + (answers[current] === i ? " selected" : "")
             }
