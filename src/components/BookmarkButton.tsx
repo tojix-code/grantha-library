@@ -26,6 +26,12 @@ export default function BookmarkButton({
       if (res.ok) {
         setBookmarked(Boolean(data.bookmarked));
         toast(data.bookmarked ? "Saved to your books" : "Removed from your books");
+      } else {
+        toast(
+          res.status === 401
+            ? "Session expired. Please sign in again."
+            : "Could not save. Please try again."
+        );
       }
     } finally {
       setBusy(false);

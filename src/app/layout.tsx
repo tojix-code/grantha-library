@@ -6,6 +6,7 @@ import Header from "@/components/Header";
 import { BookMark } from "@/components/HeaderClient";
 import SearchPalette from "@/components/SearchPalette";
 import Toaster from "@/components/Toaster";
+import NavProgress from "@/components/NavProgress";
 import Sidebar from "@/components/Sidebar";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -230,6 +231,7 @@ export default async function RootLayout({
               </>
             )}
             <Toaster />
+            <NavProgress />
           </TooltipProvider>
         </ThemeProvider>
       </body>

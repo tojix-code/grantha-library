@@ -1770,3 +1770,32 @@ html:not(.light) .sidebar-pending { background: rgba(212, 160, 23, 0.12); }
    The unlayered .sidebar-extras display:flex above beats Tailwind's
    layered hidden utility, so this rule does the hiding instead. */
 [data-collapsible="icon"] .sidebar-extras { display: none !important; }
+
+/* Navigation progress bar: instant feedback on every link click. */
+.nav-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 120;
+  pointer-events: none;
+}
+.nav-progress-bar {
+  height: 100%;
+  width: 30%;
+  background: linear-gradient(90deg, var(--amber-dark), var(--amber));
+  border-radius: 0 3px 3px 0;
+  animation: nav-progress-grow 1.6s ease-out forwards;
+}
+.nav-progress-bar.done {
+  width: 100%;
+  transition: width 0.25s ease;
+  animation: none;
+}
+@keyframes nav-progress-grow {
+  0% { width: 8%; }
+  40% { width: 45%; }
+  75% { width: 72%; }
+  100% { width: 88%; }
+}
