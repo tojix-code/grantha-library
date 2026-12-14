@@ -15,6 +15,9 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { getCurrentUser } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import { getLeaderboard } from "@/lib/gamification";
+import type { SidebarExtras } from "@/components/Sidebar";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -83,6 +86,67 @@ export default async function RootLayout({
   const me = user
     ? { id: user.id, name: user.name, image: user.image, role: user.role, points: user.points }
     : null;
+
+  // Sidebar extras: continue reading, your numbers, top readers.
+  // Small parallel queries so the sidebar never looks empty.
+  let extras: SidebarExtras | null = null;
+  if (user) {
+    try {
+      const [latestProgress, booksStarted, quizzesDone, savedCount, topReaders, newestBook] =
+        await Promise.all([
+          prisma.readingProgress.findFirst({
+            where: { userId: user.id },
+            include: {
+              book: {
+                select: {
+                  slug: true,
+                  title: true,
+                  _count: { select: { chapters: true } },
+                },
+              },
+            },
+            orderBy: { updatedAt: "desc" },
+          }),
+          prisma.readingProgress.count({ where: { userId: user.id } }),
+          prisma.quizAttempt.count({ where: { userId: user.id } }),
+          prisma.bookmark.count({ where: { userId: user.id } }),
+          getLeaderboard(3),
+          prisma.book.findFirst({
+            where: { status: "APPROVED" },
+            select: { slug: true, title: true, classLabel: true },
+            orderBy: { createdAt: "desc" },
+          }),
+        ]);
+      const totalChapters = latestProgress?.book._count.chapters ?? 0;
+      const readChapters = latestProgress?.chaptersRead.length ?? 0;
+      extras = {
+        continueReading:
+          latestProgress && readChapters > 0
+            ? {
+                slug: latestProgress.book.slug,
+                title: latestProgress.book.title,
+                readChapters,
+                totalChapters,
+                pct:
+                  totalChapters > 0
+                    ? Math.round((readChapters / totalChapters) * 100)
+                    : 0,
+              }
+            : null,
+        newestBook,
+        booksStarted,
+        quizzesDone,
+        savedCount,
+        topReaders: topReaders.map((r) => ({
+          id: r.id,
+          name: r.name,
+          points: r.points,
+        })),
+      };
+    } catch (error) {
+      console.error("[layout] Failed to load sidebar extras", error);
+    }
+  }
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`${inter.variable} ${notoKannada.variable} ${notoDevanagari.variable} ${fraunces.variable}`}>
@@ -99,7 +163,7 @@ export default async function RootLayout({
           <TooltipProvider>
             {me ? (
               <SidebarProvider>
-                <Sidebar me={me} />
+                <Sidebar me={me} extras={extras} />
                 <SidebarInset>
                   {/* Sticky top bar: on mobile the trigger opens the nav
                       as a Sheet; on desktop it collapses the sidebar to

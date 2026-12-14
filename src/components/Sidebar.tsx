@@ -36,10 +36,27 @@ import {
 
 type NavItem = { href: string; label: string; icon: React.ReactNode };
 
+export type SidebarExtras = {
+  continueReading: {
+    slug: string;
+    title: string;
+    readChapters: number;
+    totalChapters: number;
+    pct: number;
+  } | null;
+  newestBook: { slug: string; title: string; classLabel: string } | null;
+  booksStarted: number;
+  quizzesDone: number;
+  savedCount: number;
+  topReaders: { id: string; name: string; points: number }[];
+};
+
 export default function Sidebar({
   me,
+  extras,
 }: {
   me: Exclude<HeaderMe, null>;
+  extras?: SidebarExtras | null;
 }) {
   const pathname = usePathname();
 
@@ -100,6 +117,81 @@ export default function Sidebar({
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
+
+        {extras && (
+          <div className="sidebar-extras group-data-[collapsible=icon]:hidden">
+            {extras.continueReading ? (
+              <Link
+                href={`/library/${extras.continueReading.slug}/read`}
+                className="sidebar-extra-card"
+              >
+                <span className="sidebar-extra-label">Continue reading</span>
+                <span className="sidebar-extra-title">
+                  {extras.continueReading.title}
+                </span>
+                <span className="progress-bar sidebar-extra-progress">
+                  <span style={{ width: `${extras.continueReading.pct}%` }} />
+                </span>
+                <span className="sidebar-extra-meta">
+                  {extras.continueReading.readChapters} of{" "}
+                  {extras.continueReading.totalChapters} chapters ·{" "}
+                  {extras.continueReading.pct}% · Resume →
+                </span>
+              </Link>
+            ) : extras.newestBook ? (
+              <Link
+                href={`/library/${extras.newestBook.slug}`}
+                className="sidebar-extra-card"
+              >
+                <span className="sidebar-extra-label">New in the library</span>
+                <span className="sidebar-extra-title">
+                  {extras.newestBook.title}
+                </span>
+                <span className="sidebar-extra-meta">
+                  {extras.newestBook.classLabel} · Open book →
+                </span>
+              </Link>
+            ) : null}
+
+            <div className="sidebar-stats">
+              <div className="sidebar-stat">
+                <b>{me.points}</b>
+                <span>Points</span>
+              </div>
+              <div className="sidebar-stat">
+                <b>{extras.booksStarted}</b>
+                <span>Books</span>
+              </div>
+              <div className="sidebar-stat">
+                <b>{extras.quizzesDone}</b>
+                <span>Quizzes</span>
+              </div>
+              <div className="sidebar-stat">
+                <b>{extras.savedCount}</b>
+                <span>Saved</span>
+              </div>
+            </div>
+
+            {extras.topReaders.length > 0 && (
+              <div className="sidebar-extra-card static">
+                <span className="sidebar-extra-label">Top readers</span>
+                {extras.topReaders.map((reader, i) => (
+                  <span
+                    key={reader.id}
+                    className={`sidebar-reader${reader.id === me.id ? " me" : ""}`}
+                  >
+                    <span className="sidebar-rank">{i + 1}</span>
+                    <span className="sidebar-reader-name">{reader.name}</span>
+                    <span className="sidebar-reader-pts">{reader.points} pts</span>
+                  </span>
+                ))}
+                <Link href="/results" className="sidebar-extra-meta sidebar-extra-link">
+                  Full leaderboard →
+                </Link>
+              </div>
+            )}
+          </div>
+        )}
       </SidebarContent>
       <SidebarFooter>
         <Link href="/profile" className="sidebar-user" title="Edit profile">
