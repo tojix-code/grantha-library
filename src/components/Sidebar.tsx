@@ -181,23 +181,6 @@ export default function Sidebar({
               );
             })()}
 
-            <div>
-              <span className="sidebar-extra-label sidebar-classes-label">
-                Browse by class
-              </span>
-              <div className="sidebar-class-chips">
-                {[6, 7, 8, 9, 10, 11, 12].map((n) => (
-                  <Link
-                    key={n}
-                    href={`/library?classNum=${n}`}
-                    className="sidebar-class-chip"
-                    aria-label={`Class ${n} books`}
-                  >
-                    {n}
-                  </Link>
-                ))}
-              </div>
-            </div>
           </div>
         )}
       </SidebarContent>
