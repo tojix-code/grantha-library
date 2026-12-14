@@ -151,36 +151,17 @@ export default function QuestionBank({
     router.refresh();
   }
 
-  // Group the visible questions by class (ascending, no class last),
-  // then by subject within each class (alphabetical, no subject last),
-  // so the bank reads as categories instead of one long flat list.
-  const groups = (() => {
-    const byClass = new Map<number | null, Map<string, BankQuestion[]>>();
-    for (const q of questions) {
-      const subjectKey = q.subject?.trim() || "No subject";
-      if (!byClass.has(q.classNum)) byClass.set(q.classNum, new Map());
-      const bySubject = byClass.get(q.classNum)!;
-      if (!bySubject.has(subjectKey)) bySubject.set(subjectKey, []);
-      bySubject.get(subjectKey)!.push(q);
-    }
-    const classKeys = [...byClass.keys()].sort((a, b) =>
-      a === null ? 1 : b === null ? -1 : a - b
-    );
-    return classKeys.map((classNum) => {
-      const bySubject = byClass.get(classNum)!;
-      const subjectKeys = [...bySubject.keys()].sort((a, b) =>
-        a === "No subject" ? 1 : b === "No subject" ? -1 : a.localeCompare(b)
-      );
-      return {
-        classNum,
-        count: [...bySubject.values()].reduce((n, qs) => n + qs.length, 0),
-        subjects: subjectKeys.map((subject) => ({
-          subject,
-          questions: bySubject.get(subject)!,
-        })),
-      };
-    });
-  })();
+  // The page loads only the category chosen in the Subject / Class /
+  // Book dropdowns above (Class 6 by default), so it stays light
+  // instead of rendering every question at once. Within the loaded
+  // category, sort by subject then topic so it still reads as
+  // categories.
+  const sortedQuestions = [...questions].sort((a, b) => {
+    const sa = a.subject ?? "";
+    const sb = b.subject ?? "";
+    if (sa !== sb) return sa.localeCompare(sb);
+    return a.topic.localeCompare(b.topic);
+  });
 
   function questionTable(rows: BankQuestion[]) {
     return (
@@ -211,7 +192,7 @@ export default function QuestionBank({
                     </span>
                   ))}
                 </div>
-                <div className="small muted">by {q.author?.name ?? "Unknown"}</div>
+                <div className="small muted">{q.subject ?? ""} {q.classNum ? `· Class ${q.classNum}` : ""} · by {q.author?.name ?? "Unknown"}</div>
               </td>
               <td>{q.topic}</td>
               <td>{q.book?.title ?? "—"}</td>
@@ -307,30 +288,10 @@ export default function QuestionBank({
         ) : (
           <>
             <p className="small muted">
-              Grouped by class and subject. Click a class, then a subject, to open it.
-              Tick questions to build an exam set from them.
+              Showing this category only. Use the Subject, Class and Book dropdowns
+              above to load another. Tick questions to build an exam set from them.
             </p>
-            {groups.map((group, gi) => (
-              <details key={group.classNum ?? "no-class"} open={gi === 0} className="qgroup">
-                <summary className="qgroup-summary">
-                  {group.classNum ? `Class ${group.classNum}` : "No class"}{" "}
-                  <span className="small muted">
-                    ({group.count} question{group.count === 1 ? "" : "s"})
-                  </span>
-                </summary>
-                {group.subjects.map((sg) => (
-                  <details key={sg.subject} className="qgroup qgroup-sub">
-                    <summary className="qgroup-summary qgroup-sub-summary">
-                      {sg.subject}{" "}
-                      <span className="small muted">
-                        ({sg.questions.length} question{sg.questions.length === 1 ? "" : "s"})
-                      </span>
-                    </summary>
-                    {questionTable(sg.questions)}
-                  </details>
-                ))}
-              </details>
-            ))}
+            {questionTable(sortedQuestions)}
           </>
         )}
       </div>

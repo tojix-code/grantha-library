@@ -25,8 +25,20 @@ export default async function QuestionsPage({
   }
 
   const params = await searchParams;
+  // On the first visit (no filter chosen yet) load Class 6 only, so
+  // the page stays light instead of rendering every question at once.
+  // Once the teacher uses the dropdowns, their choice is followed,
+  // including "All" if they pick it.
+  const isFirstLoad =
+    params.subject === undefined &&
+    params.classNum === undefined &&
+    params.bookSlug === undefined;
   const subject = params.subject?.trim() || undefined;
-  const classNum = params.classNum ? Number(params.classNum) : undefined;
+  const classNum = params.classNum
+    ? Number(params.classNum)
+    : isFirstLoad
+      ? 6
+      : undefined;
   const bookSlug = params.bookSlug?.trim() || undefined;
 
   let bookId: string | undefined;
