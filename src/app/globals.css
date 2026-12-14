@@ -877,6 +877,13 @@ label { display: block; font-weight: 600; margin: 12px 0 4px; }
   overflow-y: auto;
   box-sizing: border-box;
 }
+/* In full screen the book grows past the in-page 960px cap, so the
+   controls and progress bar widen with it instead of staying narrow. */
+.reader-fullscreen:fullscreen .book3d-controls,
+.reader-fullscreen:fullscreen .book3d-bar,
+.reader-fullscreen:fullscreen .reader-fullscreen-exit {
+  max-width: 1600px;
+}
 .reader-fullscreen-exit {
   display: flex;
   justify-content: flex-end;

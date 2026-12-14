@@ -242,11 +242,18 @@ export default function PdfBookReader({
     if (!host.isConnected) root.appendChild(host);
     const items = Array.from(host.querySelectorAll<HTMLElement>(".flip-page"));
     if (items.length === 0) return;
+    // StPageFlip leaves an inline max-width on the host from the
+    // previous build (twice the old page cap). Clear it, or the host
+    // stays capped at the in-page width and the book cannot grow in
+    // full screen. In full screen the available width is the screen
+    // width (minus the container padding), not the host's old width.
+    host.style.width = "";
+    host.style.maxWidth = "";
     let maxW = MAX_W;
     let maxH = pageHeight;
     if (isFullscreen) {
       const ratio = ratioRef.current;
-      const blockW = host.clientWidth;
+      const blockW = window.innerWidth - 16;
       const availH = Math.max(
         300,
         window.innerHeight - FULLSCREEN_CHROME_PX

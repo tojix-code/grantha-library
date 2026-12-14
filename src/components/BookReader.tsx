@@ -224,10 +224,13 @@ export default function BookReader({
     const host = hostRef.current;
     const measurer = measurerRef.current;
     if (!host || !measurer) return;
-    const maxW = isFullscreen
-      ? fullscreenMaxWidth(host.clientWidth)
-      : MAX_W;
-    const g = computeGeometry(host.clientWidth, maxW);
+    // In full screen the available width is the screen width (minus
+    // the container padding). The host still carries StPageFlip's
+    // inline max-width from the in-page build at this point, so
+    // measuring it would keep the book at its in-page size.
+    const blockW = isFullscreen ? window.innerWidth - 16 : host.clientWidth;
+    const maxW = isFullscreen ? fullscreenMaxWidth(blockW) : MAX_W;
+    const g = computeGeometry(blockW, maxW);
     const pad = pagePadding();
     const contentWidth = Math.max(160, g.pageWidth - pad.x * 2);
     const contentHeight = Math.max(160, g.pageHeight - pad.y * 2);
@@ -265,8 +268,13 @@ export default function BookReader({
     if (!host.isConnected) root.appendChild(host);
     const items = Array.from(host.querySelectorAll<HTMLElement>(".flip-page"));
     if (items.length === 0) return;
+    // Clear the inline max-width StPageFlip left on the host from the
+    // previous build, or it caps the host at the in-page width and
+    // the book cannot grow in full screen.
+    host.style.width = "";
+    host.style.maxWidth = "";
     const maxW = isFullscreen
-      ? fullscreenMaxWidth(host.clientWidth)
+      ? fullscreenMaxWidth(window.innerWidth - 16)
       : MAX_W;
     const pf = new PageFlip(host, {
       width: PAGE_W,
@@ -313,10 +321,11 @@ export default function BookReader({
         const host = hostRef.current;
         const pf = pfRef.current;
         if (!host || !pf) return;
-        const maxW = isFullscreen
-          ? fullscreenMaxWidth(host.clientWidth)
-          : MAX_W;
-        const g = computeGeometry(host.clientWidth, maxW);
+        const blockW = isFullscreen
+          ? window.innerWidth - 16
+          : host.clientWidth;
+        const maxW = isFullscreen ? fullscreenMaxWidth(blockW) : MAX_W;
+        const g = computeGeometry(blockW, maxW);
         if (geometryRef.current && sameGeometry(g, geometryRef.current)) return;
         startPageRef.current = pageRef.current;
         teardown(pf);
