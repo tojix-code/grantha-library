@@ -13,6 +13,7 @@ export const HoverEffect = ({
     title: string;
     description: string;
     link: string;
+    linkLabel?: string;
   }[];
   className?: string;
 }) => {
@@ -53,6 +54,11 @@ export const HoverEffect = ({
           <Card>
             <CardTitle>{item.title}</CardTitle>
             <CardDescription>{item.description}</CardDescription>
+            {item.linkLabel && (
+              <p className="mt-4 text-sm font-semibold text-amber-600 dark:text-amber-400">
+                {item.linkLabel} →
+              </p>
+            )}
           </Card>
         </a>
       ))}

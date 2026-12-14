@@ -3,8 +3,9 @@
 // Theme provider for Grantha Library, modelled on EaseLMS's ThemeProvider:
 // the theme is stored in localStorage and applied as a class on <html>.
 // Default is "dark" (the EaseLMS dark look); "light" restores the old
-// classic palette. The stored theme is read after mount so the server
-// render and the first client render match (no hydration mismatch).
+// classic palette. An inline script in the root layout applies the saved
+// theme before first paint (no dark flash for light users); this provider
+// starts from the class that script set.
 import {
   createContext,
   useContext,
@@ -30,14 +31,12 @@ const ThemeContext = createContext<ThemeContextValue>({
 const STORAGE_KEY = "grantha-theme";
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>("dark");
-
-  useEffect(() => {
-    const stored = window.localStorage.getItem(STORAGE_KEY);
-    if (stored === "light" || stored === "dark") {
-      setThemeState(stored);
-    }
-  }, []);
+  const [theme, setThemeState] = useState<Theme>(() =>
+    typeof document !== "undefined" &&
+    document.documentElement.classList.contains("light")
+      ? "light"
+      : "dark"
+  );
 
   useEffect(() => {
     const root = window.document.documentElement;

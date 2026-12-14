@@ -63,6 +63,7 @@ export default function HeaderClient({ me }: { me: HeaderMe }) {
             <>
               <Link href="/library" style={active("/library")}>Library</Link>
               <Link href="/videos" style={active("/videos")}>Videos</Link>
+              <Link href="/exam-prep" style={active("/exam-prep")}>Exam Prep</Link>
             </>
           )}
         </nav>

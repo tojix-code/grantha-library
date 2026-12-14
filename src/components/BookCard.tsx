@@ -17,7 +17,7 @@ export type BookCardProps = {
   isPdf?: boolean; // true when the book's chapters are real PDF files
 };
 
-const COVER_CLASS: Record<string, string> = {
+export const COVER_CLASS: Record<string, string> = {
   teal: "cover-teal",
   amber: "cover-amber",
   river: "cover-river",

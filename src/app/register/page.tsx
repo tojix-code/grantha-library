@@ -12,6 +12,7 @@ export default function RegisterPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [role, setRole] = useState<"STUDENT" | "TEACHER">("STUDENT");
   const [classLabel, setClassLabel] = useState("Class 8");
   const [school, setSchool] = useState("");
@@ -22,26 +23,21 @@ export default function RegisterPage() {
     e.preventDefault();
     setError("");
     setBusy(true);
-    try {
-      const { error } = await authClient.signUp.email({
-        name,
-        email,
-        password,
-        role,
-        classLabel: role === "STUDENT" ? classLabel : "",
-        school,
-      });
-      if (error) {
-        setError(error.message ?? "Could not create the account.");
-        return;
-      }
-      router.replace("/dashboard");
-      router.refresh();
-    } catch {
-      setError("Account creation could not be completed. Check your connection and try again.");
-    } finally {
-      setBusy(false);
+    const { error } = await authClient.signUp.email({
+      name,
+      email,
+      password,
+      role,
+      classLabel: role === "STUDENT" ? classLabel : "",
+      school,
+    });
+    setBusy(false);
+    if (error) {
+      setError(error.message ?? "Could not create the account.");
+      return;
     }
+    router.push("/dashboard");
+    router.refresh();
   }
 
   return (
@@ -54,11 +50,29 @@ export default function RegisterPage() {
         <input id="name" className="input" value={name} onChange={(e) => setName(e.target.value)} required />
         <label htmlFor="email">Email</label>
         <input id="email" className="input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-        <label htmlFor="password">Password (6+ characters)</label>
+        <label htmlFor="password">
+          Password (6+ characters){" "}
+          <button
+            type="button"
+            className="small muted"
+            style={{
+              background: "none",
+              border: "none",
+              padding: 0,
+              cursor: "pointer",
+              textDecoration: "underline",
+              fontWeight: 400,
+            }}
+            onClick={() => setShowPassword((s) => !s)}
+            aria-pressed={showPassword}
+          >
+            {showPassword ? "Hide" : "Show"}
+          </button>
+        </label>
         <input
           id="password"
           className="input"
-          type="password"
+          type={showPassword ? "text" : "password"}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required

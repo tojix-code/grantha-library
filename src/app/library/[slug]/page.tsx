@@ -3,20 +3,7 @@ import { notFound } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import BookmarkButton from "@/components/BookmarkButton";
-import { coverPhotoFor } from "@/components/BookCard";
-
-
-const COVER_CLASS: Record<string, string> = {
-  teal: "cover-teal",
-  amber: "cover-amber",
-  river: "cover-river",
-  leaf: "cover-leaf",
-  grid: "cover-grid",
-  flag: "cover-flag",
-  stone: "cover-stone",
-  drop: "cover-drop",
-  sun: "cover-sun",
-};
+import { coverPhotoFor, COVER_CLASS } from "@/components/BookCard";
 
 export default async function BookDetailPage({
   params,
@@ -79,22 +66,28 @@ export default async function BookDetailPage({
         </p>
       )}
       <div className="card">
-        {coverPhotoFor(book.slug, book.cover) ? (
-          <div className="book-cover book-cover-photo">
-            <img
-              className="cover-photo"
-              src={coverPhotoFor(book.slug, book.cover)}
-              alt=""
-            />
-            <span className="cover-class">{book.classLabel}</span>
-            <h3 className="cover-title">{book.title}</h3>
-          </div>
-        ) : (
-          <div className={`book-cover ${COVER_CLASS[book.cover] ?? "cover-teal"}`}>
-            {book.glyph}
-          </div>
-        )}
-        <h1>{book.title}</h1>
+        <div className="book-detail">
+          {coverPhotoFor(book.slug, book.cover) ? (
+            <div className="book-cover book-cover-photo">
+              <img
+                className="cover-photo"
+                src={coverPhotoFor(book.slug, book.cover)}
+                alt=""
+              />
+              <span className="cover-class">{book.classLabel}</span>
+              <h3 className="cover-title">{book.title}</h3>
+            </div>
+          ) : (
+            <div className={`book-cover ${COVER_CLASS[book.cover] ?? "cover-teal"}`}>
+              <span className="cover-class">{book.classLabel}</span>
+              <h3 className="cover-title">{book.title}</h3>
+              <span className="cover-glyph" aria-hidden="true">
+                {book.glyph}
+              </span>
+            </div>
+          )}
+          <div className="book-detail-main">
+            <h1>{book.title}</h1>
         <p className="muted">
           {book.author} · {book.classLabel}
         </p>
@@ -144,7 +137,9 @@ export default async function BookDetailPage({
               Log in to save this book
             </Link>
           )}
-        </p>
+            </p>
+          </div>
+        </div>
       </div>
 
       <div className="card">

@@ -70,25 +70,6 @@ export default async function LibraryPage({
     new Map(allApproved.map((b) => [b.classNum, b.classLabel])).entries()
   ).sort((a, b) => a[0] - b[0]);
 
-  function href(overrides: Partial<SearchParams>): string {
-    const params = new URLSearchParams();
-    const next: SearchParams = {
-      language,
-      subject,
-      classNum: Number.isNaN(classNum) ? undefined : String(classNum),
-      q: q || undefined,
-      sort,
-      ...overrides,
-    };
-    if (next.language) params.set("language", next.language);
-    if (next.subject) params.set("subject", next.subject);
-    if (next.classNum) params.set("classNum", next.classNum);
-    if (next.q) params.set("q", next.q);
-    if (next.sort && next.sort !== "title") params.set("sort", next.sort);
-    const s = params.toString();
-    return s ? `/library?${s}` : "/library";
-  }
-
   return (
     <div>
       <h1>Library</h1>
@@ -109,6 +90,44 @@ export default async function LibraryPage({
               defaultValue={q}
               placeholder="e.g. Science, Indian Economy…"
             />
+          </div>
+          <div className="search-filter">
+            <label htmlFor="language">Language</label>
+            <select id="language" name="language" className="input" defaultValue={language}>
+              <option value="">All languages</option>
+              {languages.map((lang) => (
+                <option key={lang} value={lang}>
+                  {lang}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="search-filter">
+            <label htmlFor="subject">Subject</label>
+            <select id="subject" name="subject" className="input" defaultValue={subject}>
+              <option value="">All subjects</option>
+              {subjects.map((sub) => (
+                <option key={sub} value={sub}>
+                  {sub}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="search-filter">
+            <label htmlFor="classNum">Class</label>
+            <select
+              id="classNum"
+              name="classNum"
+              className="input"
+              defaultValue={Number.isNaN(classNum) ? "" : String(classNum)}
+            >
+              <option value="">All classes</option>
+              {classes.map(([num, label]) => (
+                <option key={num} value={String(num)}>
+                  {label}
+                </option>
+              ))}
+            </select>
           </div>
           <div className="search-sort">
             <label htmlFor="sort">Sort by</label>
@@ -131,63 +150,7 @@ export default async function LibraryPage({
             )}
           </div>
         </div>
-        {language && <input type="hidden" name="language" value={language} />}
-        {subject && <input type="hidden" name="subject" value={subject} />}
-        {!Number.isNaN(classNum) && (
-          <input type="hidden" name="classNum" value={String(classNum)} />
-        )}
       </form>
-
-      <p className="filter-label">Language</p>
-      <div className="tabs">
-        <Link href={href({ language: undefined })} className={language ? "" : "active"}>
-          All languages
-        </Link>
-        {languages.map((lang) => (
-          <Link
-            key={lang}
-            href={href({ language: lang })}
-            className={language === lang ? "active" : ""}
-          >
-            {lang}
-          </Link>
-        ))}
-      </div>
-
-      <p className="filter-label">Subject</p>
-      <div className="tabs">
-        <Link href={href({ subject: undefined })} className={subject ? "" : "active"}>
-          All subjects
-        </Link>
-        {subjects.map((sub) => (
-          <Link
-            key={sub}
-            href={href({ subject: sub })}
-            className={subject === sub ? "active" : ""}
-          >
-            {sub}
-          </Link>
-        ))}
-      </div>
-
-      <p className="filter-label">Class</p>
-      <div className="tabs">
-        <Link
-          href={href({ classNum: undefined })}
-          className={Number.isNaN(classNum) ? "active" : ""}
-        >
-          All classes
-        </Link>
-        {classes.map(([num, label]) => (
-          <Link
-            key={num}
-            href={href({ classNum: String(num) })}
-            className={classNum === num ? "active" : ""}
-          >
-            {label}
-          </Link>
-        ))}
-      </div>
 
       {books.length === 0 ? (
         <div className="card empty-state">

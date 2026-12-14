@@ -33,6 +33,7 @@ export default function ThemeToggle() {
       type="button"
       className="theme-toggle"
       onClick={toggleTheme}
+      suppressHydrationWarning
       aria-label={
         theme === "dark" ? "Switch to light theme" : "Switch to dark theme"
       }

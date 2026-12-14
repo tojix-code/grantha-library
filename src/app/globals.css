@@ -78,8 +78,10 @@
   --teal-dark: #e4e4e7;
   --teal-light: #27272a;
   --on-primary: #18181b;
-  --amber: #fafafa;
-  --amber-dark: #a1a1aa;
+  /* Gold stays gold in dark mode: it marks the secondary action
+     (Take quiz, points, brand accent) against the white primary. */
+  --amber: #d4a017;
+  --amber-dark: #e8c15a;
   --amber-light: #27272a;
   --on-amber: #18181b;
   --on-amber-hover: #18181b;
@@ -1030,3 +1032,20 @@ html { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 }
 ::-webkit-scrollbar-thumb:hover { background: var(--muted-text); }
 ::-webkit-scrollbar-track { background: transparent; }
+
+/* Book detail header: cover on the left, details on the right, so the
+   title is not repeated above itself. Stacks on phones. */
+.book-detail { display: flex; gap: 24px; align-items: flex-start; }
+.book-detail .book-cover { width: 180px; }
+.book-detail .cover-title { font-size: 1.15rem; }
+.book-detail-main { flex: 1; min-width: 0; }
+.book-detail-main h1 { margin-top: 2px; }
+@media (max-width: 640px) {
+  .book-detail { flex-direction: column; }
+  .book-detail .book-cover { width: 150px; }
+}
+/* Library filter dropdowns sit in the search bar. */
+.search-row .search-filter { width: 170px; }
+@media (max-width: 900px) {
+  .search-row .search-filter { flex: 1 1 140px; width: auto; }
+}

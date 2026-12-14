@@ -18,24 +18,28 @@ const AUDIENCE_ITEMS = [
     description:
       "Read e-books by class and subject, watch video lessons, take quizzes linked to each book, track your progress, earn points and badges, and keep a daily reading streak.",
     link: "/library",
+    linkLabel: "Browse the library",
   },
   {
     title: "For teachers",
     description:
       "Add books, notes and videos, build quiz questions in the Question Bank, pick books for your class on the Teacher's Picks shelf, and share material with other schools.",
     link: "/teacher",
+    linkLabel: "Open the teacher area",
   },
   {
     title: "For admins",
     description:
       "Approve teacher-submitted content, see users, most-read books and language-wise usage across schools.",
     link: "/admin",
+    linkLabel: "Open the admin area",
   },
   {
     title: "Exam Prep",
     description:
       "Timed practice sets by subject and class — mock-test style, with per-question review after you finish.",
     link: "/exam-prep",
+    linkLabel: "Start practising",
   },
 ];
 

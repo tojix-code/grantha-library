@@ -60,8 +60,17 @@ export default async function RootLayout({
     ? { id: user.id, name: user.name, image: user.image, role: user.role, points: user.points }
     : null;
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body className={inter.variable}>
+        {/* Apply the saved theme before first paint, so light-theme
+            users do not see a dark flash on every full load. The
+            ThemeProvider then reads the class set here. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{var t=localStorage.getItem('grantha-theme');document.documentElement.classList.add(t==='light'?'light':'dark')}catch(e){document.documentElement.classList.add('dark')}",
+          }}
+        />
         <ThemeProvider>
           <TooltipProvider>
             {me ? (
