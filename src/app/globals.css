@@ -1689,3 +1689,11 @@ html:not(.light) .sidebar-reader.me .sidebar-reader-name { color: var(--amber); 
   transform: translateY(-2px);
 }
 html:not(.light) .sidebar-class-chip:hover { color: var(--amber); }
+
+/* Profile head fix: avatar overlaps the banner, name and email sit
+   fully below it so they never render on the dark gradient. */
+.profile-head { align-items: flex-start; }
+.profile-head-text { padding-top: 54px; }
+@media (max-width: 560px) {
+  .profile-head-text { padding-top: 8px; }
+}
