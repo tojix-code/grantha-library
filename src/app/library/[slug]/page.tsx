@@ -3,6 +3,9 @@ import { notFound } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import BookmarkButton from "@/components/BookmarkButton";
+import Progress from "@/components/ui/progress";
+import BookTabs from "@/components/BookTabs";
+import ChapterAccordion from "@/components/ChapterAccordion";
 import { coverPhotoFor, COVER_CLASS } from "@/components/BookCard";
 
 export default async function BookDetailPage({
@@ -112,9 +115,7 @@ export default async function BookDetailPage({
         <p>{book.description}</p>
         {user && book.chapters.length > 0 && (
           <div style={{ margin: "12px 0" }}>
-            <div className="progress-bar">
-              <div style={{ width: `${progressPct}%` }} />
-            </div>
+            <Progress value={progressPct} label={`${progressPct}% of chapters read`} />
             <p className="small muted">
               {readCount} of {book.chapters.length} chapters read ({progressPct}
               %)
@@ -142,58 +143,46 @@ export default async function BookDetailPage({
         </div>
       </div>
 
-      <div className="card">
-        <h2>Chapters</h2>
-        {book.chapters.length === 0 ? (
-          <p className="muted">No chapters yet.</p>
-        ) : (
-          <table className="table">
-            <tbody>
-              {book.chapters.map((c) => (
-                <tr key={c.id}>
-                  <td>
-                    <Link href={`/library/${slug}/read?chapter=${c.index}`}>
-                      Chapter {c.index + 1}: {c.title}
-                    </Link>{" "}
-                    {c.pdfUrl && <span className="chip">PDF</span>}
-                  </td>
-                  <td style={{ width: 90 }}>
-                    {user && readSet.has(c.index) ? "✓ Read" : ""}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </div>
-
-      {user && (
-        <div className="card">
-          <h2>My margin notes</h2>
-          {notes.length === 0 ? (
-            <p className="small muted">
-              No notes yet — open a chapter and add a note while you read.
-            </p>
-          ) : (
-            <ul style={{ paddingLeft: 18 }}>
-              {notes.map((n) => (
-                <li key={n.id} style={{ marginBottom: 8 }}>
-                  {n.text}
-                  <br />
-                  <span className="small muted">
-                    Chapter {n.chapterIndex + 1} ·{" "}
-                    {new Date(n.createdAt).toLocaleDateString("en-IN", {
-                      day: "numeric",
-                      month: "short",
-                      year: "numeric",
-                    })}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      )}
+      <BookTabs
+        chapters={
+          <ChapterAccordion
+            slug={slug}
+            chapters={book.chapters.map((c) => ({
+              id: c.id,
+              index: c.index,
+              title: c.title,
+              isPdf: Boolean(c.pdfUrl),
+              read: Boolean(user && readSet.has(c.index)),
+            }))}
+          />
+        }
+        notes={
+          user ? (
+            notes.length === 0 ? (
+              <p className="small muted">
+                No notes yet — open a chapter and add a note while you read.
+              </p>
+            ) : (
+              <ul style={{ paddingLeft: 18 }}>
+                {notes.map((n) => (
+                  <li key={n.id} style={{ marginBottom: 8 }}>
+                    {n.text}
+                    <br />
+                    <span className="small muted">
+                      Chapter {n.chapterIndex + 1} ·{" "}
+                      {new Date(n.createdAt).toLocaleDateString("en-IN", {
+                        day: "numeric",
+                        month: "short",
+                        year: "numeric",
+                      })}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )
+          ) : null
+        }
+      />
     </div>
   );
 }

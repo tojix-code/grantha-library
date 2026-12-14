@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { toast } from "./Toaster";
 
 export default function BookmarkButton({
   bookSlug,
@@ -22,7 +23,10 @@ export default function BookmarkButton({
         body: JSON.stringify({ bookSlug }),
       });
       const data = await res.json();
-      if (res.ok) setBookmarked(Boolean(data.bookmarked));
+      if (res.ok) {
+        setBookmarked(Boolean(data.bookmarked));
+        toast(data.bookmarked ? "Saved to your books" : "Removed from your books");
+      }
     } finally {
       setBusy(false);
     }

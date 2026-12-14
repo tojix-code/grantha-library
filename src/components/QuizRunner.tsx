@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import Progress from "@/components/ui/progress";
+import { toast } from "./Toaster";
 
 export type QuizQuestion = {
   id: string;
@@ -55,6 +57,7 @@ export default function QuizRunner({
   const [elapsed, setElapsed] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [confirming, setConfirming] = useState(false);
   const [result, setResult] = useState<QuizResult | null>(null);
   const startedAt = useRef(Date.now());
 
@@ -105,8 +108,10 @@ export default function QuizRunner({
         return;
       }
       setResult(data as QuizResult);
+      toast("Quiz submitted");
     } finally {
       setBusy(false);
+      setConfirming(false);
     }
   }
 
@@ -263,11 +268,11 @@ export default function QuizRunner({
           Question {index + 1} of {questions.length} · {answeredCount} answered
           · Time {formatTime(elapsed)}
         </p>
-        <div className="progress-bar" style={{ marginBottom: 12 }}>
-          <div
-            style={{ width: `${((index + 1) / questions.length) * 100}%` }}
-          />
-        </div>
+        <Progress
+          value={((index + 1) / questions.length) * 100}
+          label={`Question ${index + 1} of ${questions.length}`}
+          style={{ marginBottom: 12 }}
+        />
         <h2>{q.question}</h2>
         <p className="small muted">{q.topic}</p>
         {q.options.map((opt, oi) => (
@@ -310,7 +315,7 @@ export default function QuizRunner({
               className="btn amber"
               type="button"
               disabled={busy}
-              onClick={submit}
+              onClick={() => setConfirming(true)}
             >
               {busy ? "Submitting…" : "Submit quiz"}
             </button>
@@ -324,6 +329,45 @@ export default function QuizRunner({
           </p>
         )}
       </div>
+      {confirming && (
+        <div
+          className="dialog-overlay"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget && !busy) setConfirming(false);
+          }}
+        >
+          <div className="dialog-box" role="dialog" aria-modal="true" aria-labelledby="submit-quiz-title">
+            <h2 id="submit-quiz-title">Submit this quiz?</h2>
+            <p className="muted">
+              You answered {answeredCount} of {questions.length} questions
+              {answeredCount < questions.length
+                ? `, so ${questions.length - answeredCount} will count as wrong`
+                : ""}
+              . Once submitted, this attempt is used and answers cannot be
+              changed.
+            </p>
+            <div className="dialog-actions">
+              <button
+                className="btn ghost"
+                type="button"
+                disabled={busy}
+                onClick={() => setConfirming(false)}
+              >
+                Keep answering
+              </button>
+              <button
+                className="btn amber"
+                type="button"
+                disabled={busy}
+                autoFocus
+                onClick={submit}
+              >
+                {busy ? "Submitting…" : "Yes, submit"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

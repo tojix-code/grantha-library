@@ -3,7 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import BookCard, { coverPhotoFor } from "@/components/BookCard";
 import { FocusCards } from "@/components/ui/focus-cards";
-import { HoverEffect } from "@/components/ui/card-hover-effect";
+import NumberTicker from "@/components/NumberTicker";
+import BookCarousel from "@/components/BookCarousel";
 import {
   Card,
   CardContent,
@@ -234,7 +235,7 @@ export default async function HomePage() {
           <Card key={s.label} className="py-4 stat-card">
             <CardContent className="px-4 text-center">
               {s.icon}
-              <div className="text-2xl font-bold">{s.value}</div>
+              <div className="text-2xl font-bold"><NumberTicker value={s.value} /></div>
               <p className="text-sm text-muted-foreground">{s.label}</p>
             </CardContent>
           </Card>
@@ -286,7 +287,7 @@ export default async function HomePage() {
               }))}
             />
           ) : (
-            <div className="grid grid-2">
+            <BookCarousel>
               {featuredBooks.map((book) => (
                 <BookCard
                   key={book.id}
@@ -302,12 +303,24 @@ export default async function HomePage() {
                   questionCount={book._count.questions}
                 />
               ))}
-            </div>
+            </BookCarousel>
           )}
         </section>
       )}
 
-      <HoverEffect items={AUDIENCE_ITEMS} className="lg:grid-cols-2" />
+      <div className="bento-grid">
+        {AUDIENCE_ITEMS.map((item, i) => (
+          <Link
+            key={item.title}
+            href={item.link}
+            className={`bento-card${i === 0 || i === 3 ? " wide" : ""}`}
+          >
+            <h3>{item.title}</h3>
+            <p>{item.description}</p>
+            {item.linkLabel && <p className="bento-link">{item.linkLabel} →</p>}
+          </Link>
+        ))}
+      </div>
 
     </div>
   );

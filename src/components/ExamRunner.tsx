@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Progress from "@/components/ui/progress";
 import Link from "next/link";
 
 export type ExamQuestion = {
@@ -157,9 +158,7 @@ export default function ExamRunner({
               <span>Points earned</span>
             </div>
           </div>
-          <div className="progress-bar" style={{ margin: "12px 0" }}>
-            <div style={{ width: `${pct}%` }} />
-          </div>
+          <Progress value={pct} label={`Score ${pct}%`} style={{ margin: "12px 0" }} />
           <p className="small muted">
             Attempt {result.attemptsUsed} of {result.attemptLimit}
             {result.attemptsLeft > 0
@@ -296,11 +295,11 @@ export default function ExamRunner({
             Answered {answeredCount} of {questions.length}
           </p>
         </div>
-        <div className="progress-bar" style={{ marginTop: 10 }}>
-          <div
-            style={{ width: `${(answeredCount / questions.length) * 100}%` }}
-          />
-        </div>
+        <Progress
+          value={(answeredCount / questions.length) * 100}
+          label={`${answeredCount} of ${questions.length} answered`}
+          style={{ marginTop: 10 }}
+        />
       </div>
 
       <div className="card">

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import ThemeToggle from "./ThemeToggle";
+import SearchPalette from "./SearchPalette";
 
 export type HeaderMe = {
   id: string;
@@ -68,6 +69,7 @@ export default function HeaderClient({ me }: { me: HeaderMe }) {
           )}
         </nav>
         <div className="header-user">
+          <SearchPalette variant="header" />
           <ThemeToggle />
           {me ? (
             <>

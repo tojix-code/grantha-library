@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { toast } from "./Toaster";
 
 export type ReaderNoteItem = {
   id: string;
@@ -41,6 +42,7 @@ export default function ReaderNotes({
       }
       setNotes((prev) => [data.note, ...prev]);
       setText("");
+      toast("Note saved");
     } finally {
       setBusy(false);
     }

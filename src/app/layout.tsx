@@ -4,6 +4,8 @@ import Link from "next/link";
 import "./globals.css";
 import Header from "@/components/Header";
 import { BookMark } from "@/components/HeaderClient";
+import SearchPalette from "@/components/SearchPalette";
+import Toaster from "@/components/Toaster";
 import Sidebar from "@/components/Sidebar";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -103,6 +105,7 @@ export default async function RootLayout({
                       <BookMark />
                       Grantha<span className="text-amber-500"> Library</span>
                     </Link>
+                    <SearchPalette variant="topbar" />
                   </header>
                   <div className="container">{children}</div>
                   <SiteFooter loggedIn />
@@ -117,6 +120,7 @@ export default async function RootLayout({
                 <SiteFooter loggedIn={false} />
               </>
             )}
+            <Toaster />
           </TooltipProvider>
         </ThemeProvider>
       </body>

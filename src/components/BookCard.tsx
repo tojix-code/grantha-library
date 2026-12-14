@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
+import Progress from "@/components/ui/progress";
 
 export type BookCardProps = {
   slug: string;
@@ -135,9 +136,7 @@ export default function BookCard({
             </p>
             {typeof progressPct === "number" && (
               <div style={{ margin: "8px 0" }}>
-                <div className="progress-bar">
-                  <div style={{ width: `${progressPct}%` }} />
-                </div>
+                <Progress value={progressPct} label={`${progressPct}% read`} />
                 <p className="small muted">{progressPct}% read</p>
               </div>
             )}
